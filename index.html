@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#1b1815">
+  <meta name="description" content="Change Tray — an offline dark-leather cash tray for market stalls. Enter the total, tap bills and coins received, and see exact visual change at a glance.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Change Tray">
+  <meta property="og:description" content="An offline dark-leather cash tray for market stalls with visual change breakdown, custom currencies, and closing count reconciliation.">
+  <title>Change Tray</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./currencies.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <div id="fatalBanner" class="fatal-banner" role="alert" hidden>
+    <span data-text="errorBannerText">Something went wrong. Your saved tally is protected.</span>
+    <div class="fatal-actions">
+      <button id="fatalReload" type="button" data-text="errorReloadBtn">Reload</button>
+      <button id="fatalReset" type="button" data-text="errorResetBtn">Reset data</button>
+    </div>
+  </div>
+
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand-group">
+        <h1 class="app-title" data-text="appName">Change Tray</h1>
+        <span class="meta-line" dir="ltr">
+          <small id="version">v001</small>
+          <span class="beta-tag">· Beta</span>
+          <span class="byline">by TaiOne</span>
+        </span>
+      </div>
+      <div class="topbar-controls">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" class="icon-btn" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <div class="utility-bar">
+      <button id="currencyBtn" type="button" class="pill-btn" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"/>
+          <path d="M12 6.5v11M9.2 9.2c0-1.1 1.2-1.9 2.8-1.9s2.8.8 2.8 1.9-1.2 1.8-2.8 2.2-2.8 1.1-2.8 2.3 1.2 1.9 2.8 1.9 2.8-.8 2.8-1.9"/>
+        </svg>
+        <span id="currencyBtnText" dir="ltr">NT$ TWD</span>
+      </button>
+      <span id="disabledNotice" class="disabled-pill" hidden></span>
+      <button id="ledgerBtn" type="button" class="pill-btn pill-ledger" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="4" y="4" width="16" height="16" rx="2.5"/>
+          <path d="M8 9h8M8 13h5M8 17h3M16 15l1.5 1.5L20 13.5"/>
+        </svg>
+        <span id="ledgerBtnText">0 sales</span>
+      </button>
+    </div>
+
+    <div class="desk-grid">
+      <!-- Right on desktop, top on mobile: Visual Dark-Leather Change Tray -->
+      <section class="tray-pane" aria-label="Change output tray">
+        <div class="summary-strip" dir="ltr">
+          <div class="sum-cell sum-due" id="dueDisplayCard">
+            <span class="sum-label" data-text="dueLabel">Due</span>
+            <output id="dueValue" class="sum-num">NT$0</output>
+          </div>
+          <div class="sum-cell sum-paid">
+            <span class="sum-label" data-text="paidLabel">Paid</span>
+            <output id="paidValue" class="sum-num">NT$0</output>
+          </div>
+          <div class="sum-cell sum-change" id="changeCard" data-state="idle">
+            <span class="sum-label" id="changeLabel" data-text="changeLabel">Change</span>
+            <output id="changeValue" class="sum-num">NT$0</output>
+          </div>
+        </div>
+
+        <div class="leather-tray" id="leatherTray" data-state="idle">
+          <div class="tray-header">
+            <span id="trayStatusText" class="tray-status" data-text="readyPrompt">Enter total, then tap cash received</span>
+            <span id="roundUpTip" class="tip-pill" hidden></span>
+          </div>
+          <div id="trayOutput" class="tray-well" aria-live="polite">
+            <div class="tray-placeholder">
+              <svg viewBox="0 0 64 40" width="58" height="36" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+                <rect x="4" y="6" width="32" height="22" rx="3" opacity="0.5"/>
+                <circle cx="46" cy="20" r="10" opacity="0.55"/>
+                <circle cx="52" cy="28" r="7" opacity="0.4"/>
+              </svg>
+            </div>
+          </div>
+          <div id="remainderBanner" class="remainder-warn" role="status" hidden></div>
+        </div>
+
+        <div class="received-strip" id="receivedStrip">
+          <span class="strip-label" data-text="receivedStripLabel">Received</span>
+          <div id="receivedChips" class="received-chips"></div>
+        </div>
+
+        <div class="action-bar">
+          <button id="undoBtn" type="button" class="act-btn act-undo" disabled>
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 14L4 9l5-5"/>
+              <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>
+            </svg>
+            <span data-text="undoBtn">Undo</span>
+          </button>
+          <button id="completeBtn" type="button" class="act-btn act-primary" disabled>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20 6L9 17l-5-5"/>
+            </svg>
+            <span data-text="completeBtn">Complete Sale</span>
+          </button>
+          <button id="clearOrderBtn" type="button" class="act-btn act-clear" disabled>
+            <span data-text="clearOrderBtn">Clear</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Left on desktop, bottom on mobile: Cash Received + Numeric Keypad -->
+      <section class="input-pane" aria-label="Cash input controls">
+        <div class="denom-section">
+          <div class="section-head">
+            <span class="section-title" data-text="tapDenomHint">Cash received</span>
+            <button id="exactPayBtn" type="button" class="mini-btn" data-text="exactPayBtn" disabled>Exact</button>
+          </div>
+          <div id="billsRow" class="bills-row" dir="ltr" role="group" aria-label="Banknotes"></div>
+          <div id="coinsRow" class="coins-row" dir="ltr" role="group" aria-label="Coins"></div>
+        </div>
+
+        <div class="keypad" id="keypad" dir="ltr" role="group" aria-label="Amount due keypad">
+          <button type="button" class="key-btn" data-key="7">7</button>
+          <button type="button" class="key-btn" data-key="8">8</button>
+          <button type="button" class="key-btn" data-key="9">9</button>
+          <button type="button" class="key-btn" data-key="4">4</button>
+          <button type="button" class="key-btn" data-key="5">5</button>
+          <button type="button" class="key-btn" data-key="6">6</button>
+          <button type="button" class="key-btn" data-key="1">1</button>
+          <button type="button" class="key-btn" data-key="2">2</button>
+          <button type="button" class="key-btn" data-key="3">3</button>
+          <button type="button" class="key-btn key-muted" data-key="clear" data-text="clearDueKey">C</button>
+          <button type="button" class="key-btn" data-key="0">0</button>
+          <button type="button" class="key-btn key-muted" data-key="back" id="keyBackBtn" aria-label="Backspace">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 6H9l-6 6 6 6h12a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1z"/>
+              <path d="M12 10l4 4M16 10l-4 4"/>
+            </svg>
+          </button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- Ledger & Closing Denomination Reconciliation Dialog -->
+  <dialog id="ledgerDialog" class="modal-dialog modal-wide" aria-labelledby="ledgerTitle">
+    <form method="dialog" class="dialog-head">
+      <h2 id="ledgerTitle" data-text="ledgerDialogTitle">Sales &amp; Closing Count</h2>
+      <button id="ledgerClose" class="icon-btn" aria-label="Close">×</button>
+    </form>
+
+    <div class="tab-bar" role="tablist">
+      <button id="tabClosing" type="button" role="tab" aria-selected="true" data-text="tabClosing">Closing count</button>
+      <button id="tabHistory" type="button" role="tab" aria-selected="false" data-text="tabHistory">Sales log</button>
+    </div>
+
+    <div class="stats-grid" dir="ltr">
+      <div class="stat-box"><span data-text="statSales">Sales</span><strong id="statSalesVal">0</strong></div>
+      <div class="stat-box"><span data-text="statRevenue">Revenue</span><strong id="statRevenueVal">NT$0</strong></div>
+      <div class="stat-box"><span data-text="statPaid">Received</span><strong id="statPaidVal">NT$0</strong></div>
+      <div class="stat-box"><span data-text="statChange">Change</span><strong id="statChangeVal">NT$0</strong></div>
+    </div>
+
+    <section id="panelClosing" class="tab-panel" role="tabpanel" aria-labelledby="tabClosing">
+      <div class="table-wrap">
+        <table class="recon-table">
+          <thead>
+            <tr>
+              <th data-text="colDenom">Denom</th>
+              <th data-text="colFloat">Float</th>
+              <th data-text="colIn">In</th>
+              <th data-text="colOut">Out</th>
+              <th data-text="colExpected">Exp.</th>
+              <th data-text="colActual">Actual</th>
+              <th data-text="colDiff">Diff</th>
+            </tr>
+          </thead>
+          <tbody id="reconBody"></tbody>
+        </table>
+      </div>
+      <div class="recon-totals" dir="ltr">
+        <div><span data-text="totalExpectedLabel">Expected cash</span><strong id="totalExpectedVal">NT$0</strong></div>
+        <div><span data-text="totalActualLabel">Counted cash</span><strong id="totalActualVal">NT$0</strong></div>
+        <div><span data-text="totalDiffLabel">Variance</span><strong id="totalDiffVal">NT$0</strong></div>
+      </div>
+    </section>
+
+    <section id="panelHistory" class="tab-panel" role="tabpanel" aria-labelledby="tabHistory" hidden>
+      <ul id="salesList" class="sales-list"></ul>
+      <p id="salesEmpty" class="empty-note" data-text="emptySales">No completed sales yet.</p>
+    </section>
+
+    <div class="dialog-actions">
+      <button id="copyReportBtn" type="button" class="act-btn act-primary" data-text="copyReportBtn">Copy closing report</button>
+      <button id="undoLastSaleBtn" type="button" class="act-btn" data-text="undoLastSaleBtn" disabled>Undo last sale</button>
+      <button id="clearSessionBtn" type="button" class="act-btn act-danger" data-text="clearSessionBtn">Clear session</button>
+      <button id="cancelClearSessionBtn" type="button" class="act-btn" data-text="cancelBtn" hidden>Cancel</button>
+    </div>
+  </dialog>
+
+  <!-- Currency & Denomination Availability Dialog -->
+  <dialog id="currencyDialog" class="modal-dialog" aria-labelledby="currencyTitle">
+    <form method="dialog" class="dialog-head">
+      <h2 id="currencyTitle" data-text="currencyDialogTitle">Currency &amp; Tray Stock</h2>
+      <button id="currencyClose" class="icon-btn" aria-label="Close">×</button>
+    </form>
+
+    <div class="field-group">
+      <label class="field-label" data-text="presetLabel" for="currencySelect">Currency</label>
+      <select id="currencySelect" class="full-select"></select>
+    </div>
+
+    <div id="customCurrencyFields" class="custom-box" hidden>
+      <div class="custom-row">
+        <div class="field-group">
+          <label class="field-label" for="customSymbol" data-text="customSymbolLabel">Symbol</label>
+          <input id="customSymbol" type="text" maxlength="6" placeholder="$" autocomplete="off">
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="customDecimals" data-text="customDecimalsLabel">Decimals</label>
+          <select id="customDecimals" class="full-select">
+            <option value="0" data-text="customDec0">0 (whole units)</option>
+            <option value="2" data-text="customDec2">2 (cents)</option>
+          </select>
+        </div>
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="customBills" data-text="customBillsLabel">Banknotes (comma-separated)</label>
+        <input id="customBills" type="text" placeholder="1000, 500, 100" autocomplete="off">
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="customCoins" data-text="customCoinsLabel">Coins (comma-separated)</label>
+        <input id="customCoins" type="text" placeholder="50, 10, 5, 1" autocomplete="off">
+      </div>
+      <p id="customError" class="field-error" hidden></p>
+      <button id="applyCustomBtn" type="button" class="act-btn act-primary full-btn" data-text="applyCustomBtn">Apply custom currency</button>
+    </div>
+
+    <div class="field-group">
+      <span class="field-label" data-text="changeDenomsLabel">Available for change</span>
+      <p class="field-hint" data-text="changeDenomsHint">Uncheck any bill or coin you are out of to calculate alternative change.</p>
+      <div id="changeDenomToggles" class="denom-toggles" dir="ltr"></div>
+    </div>
+
+    <div class="dialog-actions">
+      <button id="currencyResetBtn" type="button" class="act-btn" data-text="currencyResetBtn">Enable all denominations</button>
+    </div>
+  </dialog>
+
+  <!-- Help Dialog (R053 Share at top, R034 segmented bold text, R042 + Feedback footer) -->
+  <dialog id="helpDialog" class="modal-dialog" aria-labelledby="guide">
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" class="icon-btn" aria-label="Close">×</button>
+    </form>
+
+    <button id="shareBtn" type="button" class="share-top-btn">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/>
+        <path d="M16 6l-4-4-4 4"/>
+        <path d="M12 2v13"/>
+      </svg>
+      <span data-text="share">Share this tool</span>
+    </button>
+
+    <div class="help-section">
+      <p><strong data-text="helpStep1Title">1. Enter total.</strong> <span data-text="helpStep1Body">Tap digits on the keypad or use your keyboard (0–9, Backspace).</span></p>
+      <p><strong data-text="helpStep2Title">2. Tap cash received.</strong> <span data-text="helpStep2Body">Tap bills and coins handed over. Tap a received chip to remove one, or use Undo.</span></p>
+      <p><strong data-text="helpStep3Title">3. Glance at the tray.</strong> <span data-text="helpStep3Body">Exact change lights up proportionally inside the dark tray. Tap Complete Sale to log it.</span></p>
+      <p><strong data-text="helpStep4Title">4. Closing count.</strong> <span data-text="helpStep4Body">Open the sales badge to enter opening float, check expected stock, and copy your closing report.</span></p>
+      <p><strong data-text="helpPrivacyTitle">Privacy &amp; offline.</strong> <span data-text="helpPrivacyBody">All sales, float, and currency settings stay strictly on this device. Nothing is uploaded.</span></p>
+    </div>
+
+    <div class="pref-section">
+      <h3 data-text="prefTitle">Preferences</h3>
+      <label class="pref-row">
+        <input id="prefHide500" type="checkbox">
+        <span>
+          <strong data-text="prefHide500Label">No 500-bill change (TWD)</strong>
+          <small data-text="prefHide500Hint">Use 100 bills instead when out of 500 notes.</small>
+        </span>
+      </label>
+      <label class="pref-row">
+        <input id="prefShowTip" type="checkbox">
+        <span>
+          <strong data-text="prefTipLabel">Show round-change tip</strong>
+        </span>
+      </label>
+    </div>
+
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="change-tray.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="directoryLink" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="otherApps">Explore more apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=change-tray&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      </div>
+    </footer>
+  </dialog>
+</body>
+</html>
