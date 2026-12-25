@@ -27,8 +27,9 @@
 
 ## 共用測試清單與 GitHub 公開目錄狀態
 - `tools/directory-names.json` 已填妥完整 18 語系自然名稱，通過 `validateDirectoryNames`。
-- 公開目錄（`webApps`）同步狀態：依授權走投遞箱 `directory-queue` 排隊（待發布步驟完成後更新結果於此）。
-- GitHub 儲存庫／Pages 正式網址：`https://github.com/peterkuo/change-tray` / `https://peterkuo.github.io/change-tray/`（待推送後回填實測結果）。
+- Local 測試清單（`webapp-kit/webApps.html`）：已登記 `change-tray`（「擺攤找零托盤」）。
+- GitHub 儲存庫／Pages 正式網址：`https://github.com/peterkuo/change-tray` / `https://peterkuo.github.io/change-tray/`（**暫緩待續**：首版 `v001 · Beta` 本機已提交 `c5fc59f`，建倉前遭遇工作區共用 `gh-throttle` `createRepository` 二次限流冷卻至 `2026-12-25T09:08:29.923Z` / `17:08:29+08:00`，冷卻解除後自動續跑建倉、推送、Pages 啟用與投遞箱入列）。
+- 公開目錄（`webApps`）同步狀態：待 GitHub Pages 上線後以 `publish-app.mjs change-tray --sync --queue`（或 `directory-queue.mjs enqueue`）投遞佇列。
 
 ## 本機預覽、測試、建置及發布指令
 ```sh
@@ -39,9 +40,12 @@ node tools/preview.mjs
 ```
 
 ## 已測項目與結果、實機待測項目
-- 待本輪執行 `verify.mjs`、`stability-lint.mjs`、`stability-smoke.mjs` 與無頭瀏覽器互動驗證後更新。
-- 實機待測：iPhone Safari / 主畫面獨立開啟、Android Chrome 安裝與觸控手感、實機震動／螢幕安全區邊緣間距。
+- `node --test tools/verify.mjs`：**22/22 PASS**（含 18 語系、單檔 `offline.html` 白名單與 MIT 授權、`sw.js` 預快取、`preview.mjs` 放行、孤兒控件、GoatCounter 隔離、歷史封存、台幣找零與停用 500 鈔 fallback、找整提示、USD 整數計算零誤差、自訂幣別與收攤盤點差額）。
+- `node ../webapp-kit/tools/stability-lint.mjs change-tray --strict`：**PASS（0 error, 0 warn）**。
+- `node ../webapp-kit/tools/stability-smoke.mjs change-tray`：**PASS（5/5 gates）**。
+- 無頭 Edge/Chrome CDP 互動 E2E + 雙視窗截圖目檢：**PASS（0 console.error, 0 pageerror）**；涵蓋 TWD 235/1000 找零 `500×1, 100×2, 50×1, 10×1, 5×1`、完成結帳累計、停用 500 鈔改找 `100×7`、找整提示、盤點短少 `−NT$ 1,000`、USD `$3.75/$10.00`、極端語系 `de` 與 `ar` RTL、桌面 `1280×800` 與手機 `390×844` 零水平溢位，以及 `file://` 實開 `offline.html` 完整運作。
+- 實機待測：iPhone Safari / 主畫面獨立開啟、Android Chrome 安裝與觸控手感、實機螢幕安全區邊緣間距。
 
 ## 已知限制與下一步
-- 目前為 `v001 · Beta` 試作版；日後轉正式版前須依規範通過 5 角色黑盒假人驗貨（Persona QA），再移除 `· Beta` 標記。
-- 日後可評估增加「交易紀錄單筆刪除」或「CSV 匯出盤點表」等進階需求（視實戰擺攤回饋決定）。
+- 目前為 `v001 · Beta` 試作版，本機 Git（`main`）已完成提交且工作區乾淨；待 `gh-throttle` 冷卻於 `2026-12-25 17:08:29+08:00` 結束後執行建倉、推送、啟用 Pages、線上煙霧驗收、投遞 `webApps` 佇列與更新收尾狀態為 `done`。
+- 日後轉正式版前須依規範通過 5 角色黑盒假人驗貨（Persona QA），再移除 `· Beta` 標記。
