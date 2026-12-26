@@ -192,26 +192,134 @@ function getCurrency(code, customCfg) {
   return PRESET_CURRENCIES[code] || PRESET_CURRENCIES.TWD;
 }
 
-// Greedy change breakdown honoring disabled denominations (e.g. out of 500 bills).
+function gcd(a, b) {
+  let x = Math.abs(Math.trunc(a));
+  let y = Math.abs(Math.trunc(b));
+  while (y !== 0) {
+    const t = x % y;
+    x = y;
+    y = t;
+  }
+  return x || 1;
+}
+
+// Parse user-typed due string into integer minor units.
+// For 2-decimal currencies, "5" => 500 ($5.00), "12.5" => 1250 ($12.50), ".75" => 75 ($0.75).
+function parseDueInputMinor(raw, decimals) {
+  if (typeof raw !== 'string' || !raw) return 0;
+  if (decimals !== 2) {
+    const clean = raw.replace(/\D/g, '');
+    if (!clean) return 0;
+    const n = Number(clean);
+    return Number.isSafeInteger(n) && n >= 0 ? n : 0;
+  }
+  const match = /^(\d*)(?:\.(\d{0,2}))?$/.exec(raw);
+  if (!match) return 0;
+  const whole = match[1] ? Number(match[1]) : 0;
+  const fracStr = (match[2] || '').padEnd(2, '0');
+  const frac = Number(fracStr);
+  const total = whole * 100 + frac;
+  return Number.isSafeInteger(total) && total >= 0 ? total : 0;
+}
+
+function formatDueInputDisplay(raw, currency) {
+  const decimals = currency?.decimals === 2 ? 2 : 0;
+  const minor = parseDueInputMinor(raw, decimals);
+  if (decimals !== 2 || !raw || !raw.includes('.')) {
+    return formatMoney(minor, currency);
+  }
+  const [wholePart, fracPart = ''] = raw.split('.');
+  const wholeNum = wholePart ? Number(wholePart) : 0;
+  const symbol = currency?.symbol || '';
+  const sep = /^[A-Za-z]{2,}\$$/.test(symbol) ? ' ' : '';
+  return symbol + sep + wholeNum.toLocaleString('en-US') + '.' + fracPart;
+}
+
+// Bounded DP change breakdown (minimum pieces, largest denominations on ties, minimum remainder if exact is impossible).
 function calculateChange(amountMinor, currency, disabledSet) {
   const target = Math.max(0, Math.trunc(Number(amountMinor) || 0));
   const disabled = disabledSet instanceof Set ? disabledSet : new Set(disabledSet || []);
-  const items = [];
-  const counts = {};
-  let rem = target;
-  const sorted = [...currency.denoms].sort((a, b) => b.value - a.value);
-  for (const d of sorted) {
-    if (disabled.has(d.value)) continue;
-    if (rem >= d.value) {
-      const n = Math.floor(rem / d.value);
-      if (n > 0) {
-        items.push({ denom: d, count: n });
-        counts[d.value] = n;
-        rem -= n * d.value;
+  const active = [...currency.denoms]
+    .filter(d => !disabled.has(d.value) && d.value > 0)
+    .sort((a, b) => b.value - a.value);
+
+  if (target === 0 || active.length === 0) {
+    return { total: target, items: [], counts: {}, remainder: target };
+  }
+
+  if (active.length === 1) {
+    const d = active[0];
+    const n = Math.floor(target / d.value);
+    const items = n > 0 ? [{ denom: d, count: n }] : [];
+    const counts = n > 0 ? { [d.value]: n } : {};
+    return { total: target, items, counts, remainder: target - n * d.value };
+  }
+
+  // Compress by GCD of active denominations to keep DP table tiny (e.g. HKD without cents => gcd=100).
+  let g = active[0].value;
+  for (let i = 1; i < active.length; i++) g = gcd(g, active[i].value);
+  const scaledDenoms = active.map(d => d.value / g);
+  const remFromGcd = target % g;
+  const scaledTarget = Math.floor(target / g);
+
+  const DP_LIMIT = 20000;
+  let preLargest = 0;
+  let dpTarget = scaledTarget;
+  if (dpTarget > DP_LIMIT) {
+    const maxD = scaledDenoms[0];
+    const reserve = Math.min(DP_LIMIT, Math.max(maxD * 4, 2000));
+    preLargest = Math.floor((dpTarget - reserve) / maxD);
+    dpTarget -= preLargest * maxD;
+  }
+
+  const INF = 0x3fffffff;
+  const dp = new Int32Array(dpTarget + 1);
+  const parent = new Int16Array(dpTarget + 1);
+  dp.fill(INF);
+  parent.fill(-1);
+  dp[0] = 0;
+
+  for (let x = 1; x <= dpTarget; x++) {
+    let bestPieces = INF;
+    let bestIdx = -1;
+    for (let i = 0; i < scaledDenoms.length; i++) {
+      const dv = scaledDenoms[i];
+      if (dv <= x) {
+        const cand = dp[x - dv] + 1;
+        if (cand < bestPieces) {
+          bestPieces = cand;
+          bestIdx = i;
+        }
       }
     }
+    dp[x] = bestPieces;
+    parent[x] = bestIdx;
   }
-  return { total: target, items, counts, remainder: rem };
+
+  let best = dpTarget;
+  while (best > 0 && dp[best] >= INF) best--;
+
+  const pieceCounts = new Int32Array(active.length);
+  if (preLargest > 0) pieceCounts[0] += preLargest;
+  let cur = best;
+  while (cur > 0) {
+    const idx = parent[cur];
+    if (idx < 0) break;
+    pieceCounts[idx] += 1;
+    cur -= scaledDenoms[idx];
+  }
+
+  const items = [];
+  const counts = {};
+  for (let i = 0; i < active.length; i++) {
+    const n = pieceCounts[i];
+    if (n > 0) {
+      items.push({ denom: active[i], count: n });
+      counts[active[i].value] = n;
+    }
+  }
+  const remainder = remFromGcd + (dpTarget - best) * g;
+  return { total: target, items, counts, remainder };
 }
 
 // Optional helpful hint: if customer adds a small extra amount so vendor can return a single cleaner bill/coin.
@@ -241,6 +349,7 @@ function suggestRoundUpTip(dueMinor, paidMinor, currency, disabledSet) {
 }
 
 // Summarize cashbox reconciliation for the closing denomination count table.
+// Unfilled actual counts stay uncounted (actual: null, diff: null) rather than silently assuming balanced.
 function computeLedgerSummary(sales, openingFloat, actualCounts, currency) {
   const rows = [];
   let totalSalesMinor = 0;
@@ -249,6 +358,8 @@ function computeLedgerSummary(sales, openingFloat, actualCounts, currency) {
   let totalFloatMinor = 0;
   let totalExpectedMinor = 0;
   let totalActualMinor = 0;
+  let countedExpectedMinor = 0;
+  let countedRowCount = 0;
 
   const inflow = {};
   const outflow = {};
@@ -264,21 +375,54 @@ function computeLedgerSummary(sales, openingFloat, actualCounts, currency) {
     }
   }
 
-  for (const d of currency.denoms) {
+  // Preserve historical denominations (e.g. if user edited CUSTOM currency denoms mid-session).
+  const denomList = currency.denoms.map(d => ({ denom: d, legacy: false }));
+  const knownValues = new Set(currency.denoms.map(d => String(d.value)));
+  const extraKeys = new Set([
+    ...Object.keys(inflow),
+    ...Object.keys(outflow),
+    ...Object.keys(openingFloat || {}),
+    ...Object.keys(actualCounts || {})
+  ]);
+  for (const key of extraKeys) {
+    if (knownValues.has(key)) continue;
+    const val = Number(key);
+    if (!Number.isSafeInteger(val) || val <= 0) continue;
+    const fl = Math.max(0, Math.trunc(Number(openingFloat?.[key]) || 0));
+    const inf = Math.max(0, Math.trunc(Number(inflow[key]) || 0));
+    const out = Math.max(0, Math.trunc(Number(outflow[key]) || 0));
+    const hasAct = actualCounts && Object.hasOwn(actualCounts, key) && actualCounts[key] !== '' && actualCounts[key] !== null;
+    if (fl === 0 && inf === 0 && out === 0 && !hasAct) continue;
+    denomList.push({
+      denom: { value: val, label: formatDenomLabel(val, currency.decimals), type: 'coin' },
+      legacy: true
+    });
+  }
+  denomList.sort((a, b) => b.denom.value - a.denom.value);
+
+  for (const { denom: d, legacy } of denomList) {
     const key = String(d.value);
     const fl = Math.max(0, Math.trunc(Number(openingFloat?.[key]) || 0));
     const inf = Math.max(0, Math.trunc(Number(inflow[key]) || 0));
     const out = Math.max(0, Math.trunc(Number(outflow[key]) || 0));
     const expected = fl + inf - out;
-    const hasActual = actualCounts && Object.hasOwn(actualCounts, key) && actualCounts[key] !== '' && actualCounts[key] !== null;
-    const actual = hasActual ? Math.max(0, Math.trunc(Number(actualCounts[key]) || 0)) : expected;
-    const diff = actual - expected;
+    const hasActual = Boolean(
+      actualCounts && Object.hasOwn(actualCounts, key) &&
+      actualCounts[key] !== '' && actualCounts[key] !== null && actualCounts[key] !== undefined
+    );
+    const actual = hasActual ? Math.max(0, Math.trunc(Number(actualCounts[key]) || 0)) : null;
+    const diff = hasActual ? actual - expected : null;
 
     totalFloatMinor += fl * d.value;
     totalExpectedMinor += expected * d.value;
-    totalActualMinor += actual * d.value;
+    if (hasActual) {
+      countedRowCount += 1;
+      totalActualMinor += actual * d.value;
+      countedExpectedMinor += expected * d.value;
+    }
     rows.push({
       denom: d,
+      legacy,
       float: fl,
       inflow: inf,
       outflow: out,
@@ -289,6 +433,11 @@ function computeLedgerSummary(sales, openingFloat, actualCounts, currency) {
     });
   }
 
+  const uncountedRowCount = rows.length - countedRowCount;
+  const allCounted = rows.length > 0 && uncountedRowCount === 0;
+  const countedDiffMinor = totalActualMinor - countedExpectedMinor;
+  const totalDiffMinor = allCounted ? totalActualMinor - totalExpectedMinor : null;
+
   return {
     saleCount: sales.length,
     totalSalesMinor,
@@ -297,7 +446,12 @@ function computeLedgerSummary(sales, openingFloat, actualCounts, currency) {
     totalFloatMinor,
     totalExpectedMinor,
     totalActualMinor,
-    totalDiffMinor: totalActualMinor - totalExpectedMinor,
+    countedExpectedMinor,
+    countedDiffMinor,
+    countedRowCount,
+    uncountedRowCount,
+    allCounted,
+    totalDiffMinor,
     rows
   };
 }
@@ -310,6 +464,8 @@ if (typeof module !== 'undefined') {
     getCurrency,
     formatMoney,
     formatPlainAmount,
+    parseDueInputMinor,
+    formatDueInputDisplay,
     calculateChange,
     suggestRoundUpTip,
     computeLedgerSummary

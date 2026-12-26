@@ -155,7 +155,7 @@ button:not(:disabled):active {
   user-select: text;
 }
 .meta-line small { font-size: inherit; font-variant-numeric: tabular-nums; }
-.beta-tag { color: var(--accent); font-weight: 600; }
+.beta-tag { color: var(--ink-muted); font-weight: 500; opacity: 0.85; }
 .byline { color: var(--ink-muted); }
 
 .topbar-controls {
@@ -163,15 +163,6 @@ button:not(:disabled):active {
   align-items: center;
   gap: 6px;
   flex-shrink: 0;
-}
-
-#language {
-  min-width: max(7.4rem, 112px);
-  max-width: 9.8rem;
-  padding: 6px 8px;
-  font-size: 0.88rem;
-  white-space: nowrap;
-  background: var(--surface);
 }
 
 .icon-btn {
@@ -196,7 +187,7 @@ button:not(:disabled):active {
 }
 
 .pill-btn {
-  min-height: 38px;
+  min-height: 44px;
   padding: 5px 12px;
   border-radius: 999px;
   background: var(--surface);
@@ -216,44 +207,60 @@ button:not(:disabled):active {
 }
 
 .disabled-pill {
+  min-height: 36px;
+  min-width: 0;
   font-size: 0.78rem;
-  padding: 4px 10px;
+  font-weight: 550;
+  padding: 4px 11px;
   border-radius: 999px;
   background: var(--warn-bg);
   color: var(--warn-ink);
   border: 1px solid #6b372c;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
 }
 .disabled-pill[hidden] { display: none; }
 
-/* Main Grid: stacked thumb-first on mobile, side-by-side leather desk on desktop */
+/* Main Grid: thumb-first bottom action bar on mobile, side-by-side leather desk on desktop */
 .desk-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 10px;
-  min-width: 0;
-}
-
-@media (min-width: 860px) {
-  .desk-grid {
-    grid-template-columns: minmax(340px, 0.92fr) minmax(380px, 1.18fr);
-    grid-template-areas: "input tray";
-    gap: 16px;
-    align-items: stretch;
-  }
-  .input-pane { grid-area: input; }
-  .tray-pane { grid-area: tray; }
-}
-
-.tray-pane,
-.input-pane {
   display: flex;
   flex-direction: column;
   gap: 6px;
   min-width: 0;
 }
+
+.tray-pane,
+.input-pane {
+  display: contents;
+}
+
+@media (max-width: 859px) {
+  .summary-strip { order: 1; }
+  .leather-tray { order: 2; }
+  .received-strip { order: 3; }
+  .denom-section { order: 4; }
+  .keypad { order: 5; }
+  .action-bar { order: 6; }
+}
+
 @media (min-width: 860px) {
+  .desk-grid {
+    display: grid;
+    grid-template-columns: minmax(340px, 0.92fr) minmax(380px, 1.18fr);
+    grid-template-areas: "input tray";
+    gap: 16px;
+    align-items: stretch;
+  }
   .tray-pane,
-  .input-pane { gap: 10px; }
+  .input-pane {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+  }
+  .input-pane { grid-area: input; }
+  .tray-pane { grid-area: tray; }
 }
 
 /* Summary Strip */
@@ -363,14 +370,19 @@ button:not(:disabled):active {
 .leather-tray[data-state="short"] .tray-status { color: var(--warn-ink); }
 
 .tip-pill {
-  font-size: 0.76rem;
-  padding: 2px 8px;
+  min-height: 32px;
+  min-width: 0;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 3px 10px;
   border-radius: 999px;
-  background: #332a1d;
-  border: 1px solid #785f37;
-  color: #f0d79e;
+  background: #352b1d;
+  border: 1px solid #8c6f3f;
+  color: #f4dca5;
   font-variant-numeric: tabular-nums;
+  box-shadow: 0 2px 6px #0000004d;
 }
+.tip-pill:hover { background: #413422; border-color: var(--accent); }
 .tip-pill[hidden] { display: none; }
 
 .tray-well {
@@ -443,10 +455,10 @@ button:not(:disabled):active {
   flex-direction: column;
   align-items: center;
   gap: 4px;
-  padding: 5px 8px;
+  padding: 4px 7px;
   border-radius: 10px;
-  background: #1c1814;
-  border: 1px solid #3c3228;
+  background: #1a161280;
+  border: 1px solid #3c322866;
 }
 
 .stack-visual {
@@ -563,6 +575,7 @@ button:not(:disabled):active {
   border: 1px solid var(--line);
   overflow-x: auto;
 }
+.received-strip[hidden] { display: none; }
 .strip-label {
   font-size: 0.74rem;
   color: var(--ink-muted);
@@ -593,10 +606,10 @@ button:not(:disabled):active {
   gap: 4px;
 }
 
-/* Action Bar */
+/* Action Bar: Clear far left, Undo center, Complete Sale dominant on right */
 .action-bar {
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: auto auto 1fr;
   gap: 8px;
 }
 .act-btn {
@@ -667,6 +680,26 @@ button:not(:disabled):active {
   gap: 6px;
   flex-wrap: wrap;
 }
+@media (max-width: 859px) {
+  .bills-row.is-scroll,
+  .coins-row.is-scroll {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+  }
+  .bills-row.is-scroll::-webkit-scrollbar,
+  .coins-row.is-scroll::-webkit-scrollbar { display: none; }
+  .bills-row.is-scroll .denom-btn.is-bill {
+    flex: 0 0 auto;
+    width: calc(82px * var(--scale, 1));
+    min-width: 68px;
+  }
+  .coins-row.is-scroll .denom-btn.is-coin {
+    flex: 0 0 auto;
+  }
+}
 
 .denom-btn {
   position: relative;
@@ -718,7 +751,7 @@ button:not(:disabled):active {
 /* Tactile Numeric Keypad */
 .keypad {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(12, 1fr);
   gap: 5px;
   background: var(--surface);
   border: 1px solid var(--line);
@@ -727,6 +760,7 @@ button:not(:disabled):active {
 }
 
 .key-btn {
+  grid-column: span 4;
   min-height: 44px;
   font-size: 1.18rem;
   font-weight: 600;
@@ -737,6 +771,14 @@ button:not(:disabled):active {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+}
+.key-btn[hidden] { display: none; }
+.keypad.has-decimal .key-btn:nth-child(n + 10) {
+  grid-column: span 3;
+}
+.key-dot {
+  font-size: 1.35rem;
+  font-weight: 700;
 }
 .key-muted {
   background: #241f1a;
@@ -749,11 +791,11 @@ button:not(:disabled):active {
   .denom-btn.is-bill { height: 52px; font-size: 1.05rem; }
 }
 
-/* Toast (non-shifting floating overlay) */
+/* Toast (R098 Top Layer popover so dialogs never cover it) */
 .toast {
   position: fixed;
-  left: 50%;
-  bottom: max(18px, env(safe-area-inset-bottom, 0px));
+  inset: auto auto max(18px, env(safe-area-inset-bottom, 0px)) 50%;
+  margin: 0;
   transform: translateX(-50%);
   padding: 9px 16px;
   border-radius: 999px;
@@ -828,6 +870,18 @@ button:not(:disabled):active {
   padding-top: 10px;
 }
 .pref-section h3 { margin: 0 0 8px; font-size: 0.96rem; }
+.lang-pref-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.lang-pref-row .full-select {
+  width: auto;
+  min-width: 9.5rem;
+  max-width: 14rem;
+}
 .pref-row {
   display: flex;
   align-items: flex-start;
@@ -927,6 +981,25 @@ button:not(:disabled):active {
 }
 .diff-ok { color: var(--ready-ink); }
 .diff-bad { color: var(--warn-ink); }
+.diff-pending { color: var(--ink-muted); }
+
+.legacy-tag {
+  display: inline-block;
+  margin-inline-start: 4px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: 0.68rem;
+  font-weight: 550;
+  background: #2f2822;
+  color: var(--ink-muted);
+  border: 1px solid var(--line);
+}
+
+.recon-bar {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 8px;
+}
 
 .recon-totals {
   margin-top: 10px;
@@ -1118,13 +1191,12 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
       <div class="brand-group">
         <h1 class="app-title" data-text="appName">Change Tray</h1>
         <span class="meta-line" dir="ltr">
-          <small id="version">v001</small>
+          <small id="version">v002</small>
           <span class="beta-tag">· Beta</span>
           <span class="byline">by TaiOne</span>
         </span>
       </div>
       <div class="topbar-controls">
-        <select id="language" aria-label="Language"></select>
         <button id="help" type="button" class="icon-btn" aria-label="Help" aria-haspopup="dialog">?</button>
       </div>
     </header>
@@ -1137,7 +1209,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
         </svg>
         <span id="currencyBtnText" dir="ltr">NT$ TWD</span>
       </button>
-      <span id="disabledNotice" class="disabled-pill" hidden></span>
+      <button id="disabledNotice" type="button" class="disabled-pill" aria-haspopup="dialog" hidden></button>
       <button id="ledgerBtn" type="button" class="pill-btn pill-ledger" aria-haspopup="dialog">
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <rect x="4" y="4" width="16" height="16" rx="2.5"/>
@@ -1168,7 +1240,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
         <div class="leather-tray" id="leatherTray" data-state="idle">
           <div class="tray-header">
             <span id="trayStatusText" class="tray-status" data-text="readyPrompt">Enter total, then tap cash received</span>
-            <span id="roundUpTip" class="tip-pill" hidden></span>
+            <button id="roundUpTip" type="button" class="tip-pill" hidden></button>
           </div>
           <div id="trayOutput" class="tray-well" aria-live="polite">
             <div class="tray-placeholder">
@@ -1182,12 +1254,15 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
           <div id="remainderBanner" class="remainder-warn" role="status" hidden></div>
         </div>
 
-        <div class="received-strip" id="receivedStrip">
+        <div class="received-strip" id="receivedStrip" hidden>
           <span class="strip-label" data-text="receivedStripLabel">Received</span>
           <div id="receivedChips" class="received-chips"></div>
         </div>
 
         <div class="action-bar">
+          <button id="clearOrderBtn" type="button" class="act-btn act-clear" disabled>
+            <span data-text="clearOrderBtn">Clear</span>
+          </button>
           <button id="undoBtn" type="button" class="act-btn act-undo" disabled>
             <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M9 14L4 9l5-5"/>
@@ -1200,9 +1275,6 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
               <path d="M20 6L9 17l-5-5"/>
             </svg>
             <span data-text="completeBtn">Complete Sale</span>
-          </button>
-          <button id="clearOrderBtn" type="button" class="act-btn act-clear" disabled>
-            <span data-text="clearOrderBtn">Clear</span>
           </button>
         </div>
       </section>
@@ -1230,6 +1302,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
           <button type="button" class="key-btn" data-key="3">3</button>
           <button type="button" class="key-btn key-muted" data-key="clear" data-text="clearDueKey">C</button>
           <button type="button" class="key-btn" data-key="0">0</button>
+          <button type="button" class="key-btn key-dot" data-key="." id="keyDotBtn" aria-label="Decimal point" hidden>.</button>
           <button type="button" class="key-btn key-muted" data-key="back" id="keyBackBtn" aria-label="Backspace">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M21 6H9l-6 6 6 6h12a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1z"/>
@@ -1241,7 +1314,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
     </div>
   </main>
 
-  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <div id="toast" class="toast" popover="manual" role="status" aria-live="polite" hidden></div>
 
   <!-- Ledger & Closing Denomination Reconciliation Dialog -->
   <dialog id="ledgerDialog" class="modal-dialog modal-wide" aria-labelledby="ledgerTitle">
@@ -1278,6 +1351,9 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
           </thead>
           <tbody id="reconBody"></tbody>
         </table>
+      </div>
+      <div class="recon-bar">
+        <button id="fillExpectedBtn" type="button" class="mini-btn" data-text="fillExpectedBtn">Fill expected</button>
       </div>
       <div class="recon-totals" dir="ltr">
         <div><span data-text="totalExpectedLabel">Expected cash</span><strong id="totalExpectedVal">NT$0</strong></div>
@@ -1374,13 +1450,10 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 
     <div class="pref-section">
       <h3 data-text="prefTitle">Preferences</h3>
-      <label class="pref-row">
-        <input id="prefHide500" type="checkbox">
-        <span>
-          <strong data-text="prefHide500Label">No 500-bill change (TWD)</strong>
-          <small data-text="prefHide500Hint">Use 100 bills instead when out of 500 notes.</small>
-        </span>
-      </label>
+      <div class="lang-pref-row">
+        <label class="field-label" for="language" data-text="language">Language</label>
+        <select id="language" class="full-select" aria-label="Language"></select>
+      </div>
       <label class="pref-row">
         <input id="prefShowTip" type="checkbox">
         <span>
@@ -1421,7 +1494,7 @@ SOFTWARE.</pre></details>
     </footer>
   </dialog>
 <script>
-const RELEASE = 'v001';
+const RELEASE = 'v002';
 </script>
 <script>
 'use strict';
@@ -1495,8 +1568,6 @@ const messages = {
     "helpPrivacyTitle": "Privacy & offline.",
     "helpPrivacyBody": "Sales records, opening float, and custom currencies stay strictly on this device. Nothing is uploaded.",
     "prefTitle": "Preferences",
-    "prefHide500Label": "Avoid 500-bill change (TWD)",
-    "prefHide500Hint": "Break into 100 bills when you run low on 500 notes.",
     "prefTipLabel": "Show round-change tip",
     "currencyDialogTitle": "Currency & Tray Stock",
     "presetLabel": "Currency",
@@ -1561,7 +1632,12 @@ const messages = {
     "billUnit": "Bill",
     "coinUnit": "Coin",
     "floatAriaFmt": "Opening float for {denom}",
-    "actualAriaFmt": "Actual count for {denom}"
+    "actualAriaFmt": "Actual count for {denom}",
+    "fillExpectedBtn": "Fill expected",
+    "diffPendingFmt": "Pending {count}",
+    "toastTipAppliedFmt": "Added +{extra}",
+    "decimalKeyAria": "Decimal point",
+    "legacyDenomTag": "old"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -1631,8 +1707,6 @@ const messages = {
     "helpPrivacyTitle": "隱私與離線。",
     "helpPrivacyBody": "所有交易、備鈔與自訂幣別僅保存在本機，不會上傳至任何伺服器。",
     "prefTitle": "偏好設定",
-    "prefHide500Label": "不找 500 元鈔（台幣）",
-    "prefHide500Hint": "手邊缺 500 元時，自動改用百鈔找零。",
     "prefTipLabel": "顯示找整小提示",
     "currencyDialogTitle": "幣別與可找面額",
     "presetLabel": "選擇幣別",
@@ -1697,7 +1771,12 @@ const messages = {
     "billUnit": "紙鈔",
     "coinUnit": "硬幣",
     "floatAriaFmt": "{denom} 的開攤備鈔",
-    "actualAriaFmt": "{denom} 的實盤數量"
+    "actualAriaFmt": "{denom} 的實盤數量",
+    "fillExpectedBtn": "全填應有數",
+    "diffPendingFmt": "待盤點 {count} 項",
+    "toastTipAppliedFmt": "已補收 +{extra}",
+    "decimalKeyAria": "小數點",
+    "legacyDenomTag": "舊"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -1767,8 +1846,6 @@ const messages = {
     "helpPrivacyTitle": "隐私与离线。",
     "helpPrivacyBody": "所有记录与设置仅保存在本机，不会上传至任何服务器。",
     "prefTitle": "偏好设置",
-    "prefHide500Label": "不找 500 元钞（台币）",
-    "prefHide500Hint": "缺 500 元时自动改用百钞找零。",
     "prefTipLabel": "显示找整提示",
     "currencyDialogTitle": "币种与可找面额",
     "presetLabel": "选择币种",
@@ -1833,7 +1910,12 @@ const messages = {
     "billUnit": "纸币",
     "coinUnit": "硬币",
     "floatAriaFmt": "{denom} 的开摊备金",
-    "actualAriaFmt": "{denom} 的实盘数量"
+    "actualAriaFmt": "{denom} 的实盘数量",
+    "fillExpectedBtn": "全填应有数",
+    "diffPendingFmt": "待盘点 {count} 项",
+    "toastTipAppliedFmt": "已补收 +{extra}",
+    "decimalKeyAria": "小数点",
+    "legacyDenomTag": "旧"
   },
   "ja": {
     "name": "日本語",
@@ -1903,8 +1985,6 @@ const messages = {
     "helpPrivacyTitle": "プライバシーとオフライン。",
     "helpPrivacyBody": "売上・準備金・通貨設定は端末内のみに保存され、外部送信されません。",
     "prefTitle": "設定",
-    "prefHide500Label": "500元札をお釣りに使わない（TWD）",
-    "prefHide500Hint": "500元札が不足している時に100元札で返します。",
     "prefTipLabel": "お釣りスッキリ提案を表示",
     "currencyDialogTitle": "通貨と釣銭金種",
     "presetLabel": "通貨",
@@ -1969,7 +2049,12 @@ const messages = {
     "billUnit": "紙幣",
     "coinUnit": "硬貨",
     "floatAriaFmt": "{denom} の釣銭準備金",
-    "actualAriaFmt": "{denom} の実在高"
+    "actualAriaFmt": "{denom} の実在高",
+    "fillExpectedBtn": "理論値で一括入力",
+    "diffPendingFmt": "未入力 {count} 件",
+    "toastTipAppliedFmt": "+{extra} を追加",
+    "decimalKeyAria": "小数点",
+    "legacyDenomTag": "旧"
   },
   "ko": {
     "name": "한국어",
@@ -2039,8 +2124,6 @@ const messages = {
     "helpPrivacyTitle": "개인정보 및 오프라인.",
     "helpPrivacyBody": "모든 매출과 설정은 이 기기에만 저장되며 업로드되지 않습니다.",
     "prefTitle": "환경설정",
-    "prefHide500Label": "500원권 거스름 제외 (TWD)",
-    "prefHide500Hint": "500권이 부족할 때 100권으로 계산합니다.",
     "prefTipLabel": "깔끔한 거스름 팁 표시",
     "currencyDialogTitle": "통화 및 거스름 권종",
     "presetLabel": "통화",
@@ -2105,7 +2188,12 @@ const messages = {
     "billUnit": "지폐",
     "coinUnit": "동전",
     "floatAriaFmt": "{denom} 준비금",
-    "actualAriaFmt": "{denom} 실제 수량"
+    "actualAriaFmt": "{denom} 실제 수량",
+    "fillExpectedBtn": "예상 수량 일괄 입력",
+    "diffPendingFmt": "미입력 {count}건",
+    "toastTipAppliedFmt": "+{extra} 추가됨",
+    "decimalKeyAria": "소수점",
+    "legacyDenomTag": "이전"
   },
   "es": {
     "name": "Español",
@@ -2175,8 +2263,6 @@ const messages = {
     "helpPrivacyTitle": "Privacidad y sin conexión.",
     "helpPrivacyBody": "Todo se guarda solo en este dispositivo. No se sube ningún dato.",
     "prefTitle": "Preferencias",
-    "prefHide500Label": "Sin billetes de 500 (TWD)",
-    "prefHide500Hint": "Devuelve en billetes de 100 cuando falten de 500.",
     "prefTipLabel": "Mostrar consejo de redondeo",
     "currencyDialogTitle": "Moneda y disponibilidad",
     "presetLabel": "Moneda",
@@ -2241,7 +2327,12 @@ const messages = {
     "billUnit": "Billete",
     "coinUnit": "Moneda",
     "floatAriaFmt": "Fondo inicial de {denom}",
-    "actualAriaFmt": "Cantidad real de {denom}"
+    "actualAriaFmt": "Cantidad real de {denom}",
+    "fillExpectedBtn": "Rellenar esperado",
+    "diffPendingFmt": "Pendiente {count}",
+    "toastTipAppliedFmt": "Añadido +{extra}",
+    "decimalKeyAria": "Punto decimal",
+    "legacyDenomTag": "ant."
   },
   "pt": {
     "name": "Português",
@@ -2311,8 +2402,6 @@ const messages = {
     "helpPrivacyTitle": "Privacidade e offline.",
     "helpPrivacyBody": "Os dados ficam apenas neste aparelho. Nada é enviado.",
     "prefTitle": "Preferências",
-    "prefHide500Label": "Evitar notas de 500 (TWD)",
-    "prefHide500Hint": "Usa notas de 100 quando faltar 500.",
     "prefTipLabel": "Mostrar dica de troco redondo",
     "currencyDialogTitle": "Moeda e estoque",
     "presetLabel": "Moeda",
@@ -2377,7 +2466,12 @@ const messages = {
     "billUnit": "Nota",
     "coinUnit": "Moeda",
     "floatAriaFmt": "Fundo inicial de {denom}",
-    "actualAriaFmt": "Contagem real de {denom}"
+    "actualAriaFmt": "Contagem real de {denom}",
+    "fillExpectedBtn": "Preencher esperado",
+    "diffPendingFmt": "Pendente {count}",
+    "toastTipAppliedFmt": "Adicionado +{extra}",
+    "decimalKeyAria": "Ponto decimal",
+    "legacyDenomTag": "ant."
   },
   "fr": {
     "name": "Français",
@@ -2447,8 +2541,6 @@ const messages = {
     "helpPrivacyTitle": "Confidentialité et hors ligne.",
     "helpPrivacyBody": "Toutes les données restent sur cet appareil.",
     "prefTitle": "Préférences",
-    "prefHide500Label": "Éviter les billets de 500 (TWD)",
-    "prefHide500Hint": "Rendre en billets de 100 si les 500 manquent.",
     "prefTipLabel": "Afficher l’astuce d’appoint",
     "currencyDialogTitle": "Devise et fond disponible",
     "presetLabel": "Devise",
@@ -2513,7 +2605,12 @@ const messages = {
     "billUnit": "Billet",
     "coinUnit": "Pièce",
     "floatAriaFmt": "Fond initial pour {denom}",
-    "actualAriaFmt": "Comptage réel pour {denom}"
+    "actualAriaFmt": "Comptage réel pour {denom}",
+    "fillExpectedBtn": "Remplir attendu",
+    "diffPendingFmt": "En attente {count}",
+    "toastTipAppliedFmt": "Ajouté +{extra}",
+    "decimalKeyAria": "Point décimal",
+    "legacyDenomTag": "anc."
   },
   "de": {
     "name": "Deutsch",
@@ -2583,8 +2680,6 @@ const messages = {
     "helpPrivacyTitle": "Datenschutz & offline.",
     "helpPrivacyBody": "Alle Daten bleiben ausschließlich auf diesem Gerät.",
     "prefTitle": "Einstellungen",
-    "prefHide500Label": "Ohne 500er-Schein (TWD)",
-    "prefHide500Hint": "Gibt stattdessen 100er heraus.",
     "prefTipLabel": "Rundungstipp anzeigen",
     "currencyDialogTitle": "Währung & Bestand",
     "presetLabel": "Währung",
@@ -2649,7 +2744,12 @@ const messages = {
     "billUnit": "Schein",
     "coinUnit": "Münze",
     "floatAriaFmt": "Startbestand für {denom}",
-    "actualAriaFmt": "Istbestand für {denom}"
+    "actualAriaFmt": "Istbestand für {denom}",
+    "fillExpectedBtn": "Soll übernehmen",
+    "diffPendingFmt": "Offen {count}",
+    "toastTipAppliedFmt": "+{extra} ergänzt",
+    "decimalKeyAria": "Dezimaltrennzeichen",
+    "legacyDenomTag": "alt"
   },
   "it": {
     "name": "Italiano",
@@ -2719,8 +2819,6 @@ const messages = {
     "helpPrivacyTitle": "Privacy e offline.",
     "helpPrivacyBody": "Tutti i dati restano solo su questo dispositivo.",
     "prefTitle": "Preferenze",
-    "prefHide500Label": "Evita banconote da 500 (TWD)",
-    "prefHide500Hint": "Usa tagli da 100 se mancano le 500.",
     "prefTipLabel": "Mostra suggerimento cifra tonda",
     "currencyDialogTitle": "Valuta e tagli",
     "presetLabel": "Valuta",
@@ -2785,7 +2883,12 @@ const messages = {
     "billUnit": "Banconota",
     "coinUnit": "Moneta",
     "floatAriaFmt": "Fondo iniziale per {denom}",
-    "actualAriaFmt": "Conteggio reale per {denom}"
+    "actualAriaFmt": "Conteggio reale per {denom}",
+    "fillExpectedBtn": "Compila atteso",
+    "diffPendingFmt": "In attesa {count}",
+    "toastTipAppliedFmt": "Aggiunto +{extra}",
+    "decimalKeyAria": "Punto decimale",
+    "legacyDenomTag": "prec."
   },
   "ru": {
     "name": "Русский",
@@ -2855,8 +2958,6 @@ const messages = {
     "helpPrivacyTitle": "Приватность и офлайн.",
     "helpPrivacyBody": "Все данные хранятся только на этом устройстве.",
     "prefTitle": "Настройки",
-    "prefHide500Label": "Без купюр 500 (TWD)",
-    "prefHide500Hint": "Разменять сотнями при нехватке 500.",
     "prefTipLabel": "Подсказка для ровной сдачи",
     "currencyDialogTitle": "Валюта и номиналы",
     "presetLabel": "Валюта",
@@ -2921,7 +3022,12 @@ const messages = {
     "billUnit": "Купюра",
     "coinUnit": "Монета",
     "floatAriaFmt": "Размен для {denom}",
-    "actualAriaFmt": "Факт для {denom}"
+    "actualAriaFmt": "Факт для {denom}",
+    "fillExpectedBtn": "Заполнить по плану",
+    "diffPendingFmt": "Не заполнено: {count}",
+    "toastTipAppliedFmt": "Добавлено +{extra}",
+    "decimalKeyAria": "Десятичная точка",
+    "legacyDenomTag": "стар."
   },
   "tr": {
     "name": "Türkçe",
@@ -2991,8 +3097,6 @@ const messages = {
     "helpPrivacyTitle": "Gizlilik ve çevrimdışı.",
     "helpPrivacyBody": "Tüm kayıtlar yalnızca bu cihazda saklanır.",
     "prefTitle": "Tercihler",
-    "prefHide500Label": "500 banknot verme (TWD)",
-    "prefHide500Hint": "500 yoksa 100’lük banknot kullanır.",
     "prefTipLabel": "Yuvarlama ipucunu göster",
     "currencyDialogTitle": "Para birimi ve stok",
     "presetLabel": "Para birimi",
@@ -3057,7 +3161,12 @@ const messages = {
     "billUnit": "Banknot",
     "coinUnit": "Bozuk",
     "floatAriaFmt": "{denom} açılış sayısı",
-    "actualAriaFmt": "{denom} fiili sayım"
+    "actualAriaFmt": "{denom} fiili sayım",
+    "fillExpectedBtn": "Bekleneni doldur",
+    "diffPendingFmt": "Bekleyen {count}",
+    "toastTipAppliedFmt": "+{extra} eklendi",
+    "decimalKeyAria": "Ondalık nokta",
+    "legacyDenomTag": "eski"
   },
   "ar": {
     "name": "العربية",
@@ -3127,8 +3236,6 @@ const messages = {
     "helpPrivacyTitle": "الخصوصية والعمل دون اتصال.",
     "helpPrivacyBody": "تبقى جميع البيانات على جهازك فقط ولا يتم رفعها.",
     "prefTitle": "التفضيلات",
-    "prefHide500Label": "تجنّب ورقة 500 (TWD)",
-    "prefHide500Hint": "استخدم أوراق 100 عند نفاد 500.",
     "prefTipLabel": "إظهار تلميح التقريب",
     "currencyDialogTitle": "العملة والفئات",
     "presetLabel": "العملة",
@@ -3193,7 +3300,12 @@ const messages = {
     "billUnit": "ورقة",
     "coinUnit": "عملة",
     "floatAriaFmt": "عهدة {denom}",
-    "actualAriaFmt": "العد الفعلي لفئة {denom}"
+    "actualAriaFmt": "العد الفعلي لفئة {denom}",
+    "fillExpectedBtn": "تعبئة المتوقع",
+    "diffPendingFmt": "متبقٍ {count}",
+    "toastTipAppliedFmt": "تمت إضافة +{extra}",
+    "decimalKeyAria": "فاصلة عشرية",
+    "legacyDenomTag": "قديم"
   },
   "hi": {
     "name": "हिन्दी",
@@ -3263,8 +3375,6 @@ const messages = {
     "helpPrivacyTitle": "गोपनीयता और ऑफ़लाइन।",
     "helpPrivacyBody": "सारा डेटा केवल इसी डिवाइस पर रहता है।",
     "prefTitle": "प्राथमिकताएँ",
-    "prefHide500Label": "500 के नोट न दें (TWD)",
-    "prefHide500Hint": "500 न होने पर 100 के नोट उपयोग हों।",
     "prefTipLabel": "गोल वापसी सुझाव दिखाएँ",
     "currencyDialogTitle": "मुद्रा व उपलब्ध नोट",
     "presetLabel": "मुद्रा",
@@ -3329,7 +3439,12 @@ const messages = {
     "billUnit": "नोट",
     "coinUnit": "सिक्का",
     "floatAriaFmt": "{denom} शुरुआती नकद",
-    "actualAriaFmt": "{denom} वास्तविक गिनती"
+    "actualAriaFmt": "{denom} वास्तविक गिनती",
+    "fillExpectedBtn": "अपेक्षित भरें",
+    "diffPendingFmt": "बाकी {count}",
+    "toastTipAppliedFmt": "+{extra} जोड़ा गया",
+    "decimalKeyAria": "दशमलव बिंदु",
+    "legacyDenomTag": "पुराना"
   },
   "bn": {
     "name": "বাংলা",
@@ -3399,8 +3514,6 @@ const messages = {
     "helpPrivacyTitle": "গোপনীয়তা ও অফলাইন।",
     "helpPrivacyBody": "সব তথ্য শুধু এই ডিভাইসেই থাকে।",
     "prefTitle": "পছন্দসমূহ",
-    "prefHide500Label": "500 নোট বাদ (TWD)",
-    "prefHide500Hint": "500 না থাকলে 100 নোট ব্যবহার করে।",
     "prefTipLabel": "রাউন্ড ফেরতের টিপ দেখান",
     "currencyDialogTitle": "মুদ্রা ও নোট",
     "presetLabel": "মুদ্রা",
@@ -3465,7 +3578,12 @@ const messages = {
     "billUnit": "নোট",
     "coinUnit": "কয়েন",
     "floatAriaFmt": "{denom} শুরুর সংখ্যা",
-    "actualAriaFmt": "{denom} প্রকৃত সংখ্যা"
+    "actualAriaFmt": "{denom} প্রকৃত সংখ্যা",
+    "fillExpectedBtn": "প্রত্যাশিত পূরণ করুন",
+    "diffPendingFmt": "বাকি {count}",
+    "toastTipAppliedFmt": "+{extra} যোগ হয়েছে",
+    "decimalKeyAria": "দশমিক বিন্দু",
+    "legacyDenomTag": "পুরনো"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -3535,8 +3653,6 @@ const messages = {
     "helpPrivacyTitle": "Privasi & luring.",
     "helpPrivacyBody": "Semua data hanya disimpan di perangkat ini.",
     "prefTitle": "Preferensi",
-    "prefHide500Label": "Hindari uang 500 (TWD)",
-    "prefHide500Hint": "Pakai pecahan 100 saat 500 habis.",
     "prefTipLabel": "Tampilkan tips kembalian bulat",
     "currencyDialogTitle": "Mata uang & pecahan",
     "presetLabel": "Mata uang",
@@ -3601,7 +3717,12 @@ const messages = {
     "billUnit": "Kertas",
     "coinUnit": "Koin",
     "floatAriaFmt": "Modal awal {denom}",
-    "actualAriaFmt": "Hitung fisik {denom}"
+    "actualAriaFmt": "Hitung fisik {denom}",
+    "fillExpectedBtn": "Isi sesuai perkiraan",
+    "diffPendingFmt": "Belum diisi {count}",
+    "toastTipAppliedFmt": "Ditambahkan +{extra}",
+    "decimalKeyAria": "Tanda desimal",
+    "legacyDenomTag": "lama"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -3671,8 +3792,6 @@ const messages = {
     "helpPrivacyTitle": "Riêng tư & ngoại tuyến.",
     "helpPrivacyBody": "Mọi dữ liệu chỉ lưu trên thiết bị này.",
     "prefTitle": "Tùy chọn",
-    "prefHide500Label": "Không thối tờ 500 (TWD)",
-    "prefHide500Hint": "Dùng tờ 100 khi hết tờ 500.",
     "prefTipLabel": "Hiện mẹo thối chẵn",
     "currencyDialogTitle": "Tiền tệ & mệnh giá",
     "presetLabel": "Tiền tệ",
@@ -3737,7 +3856,12 @@ const messages = {
     "billUnit": "Tiền giấy",
     "coinUnit": "Tiền xu",
     "floatAriaFmt": "Tiền đầu ca {denom}",
-    "actualAriaFmt": "Thực đếm {denom}"
+    "actualAriaFmt": "Thực đếm {denom}",
+    "fillExpectedBtn": "Điền theo dự kiến",
+    "diffPendingFmt": "Chưa kiểm {count}",
+    "toastTipAppliedFmt": "Đã thêm +{extra}",
+    "decimalKeyAria": "Dấu thập phân",
+    "legacyDenomTag": "cũ"
   },
   "th": {
     "name": "ไทย",
@@ -3807,8 +3931,6 @@ const messages = {
     "helpPrivacyTitle": "ความเป็นส่วนตัวและออฟไลน์",
     "helpPrivacyBody": "ข้อมูลทั้งหมดเก็บไว้ในเครื่องนี้เท่านั้น",
     "prefTitle": "การตั้งค่า",
-    "prefHide500Label": "งดทอนแบงก์ 500 (TWD)",
-    "prefHide500Hint": "ใช้แบงก์ 100 แทนเมื่อแบงก์ 500 หมด",
     "prefTipLabel": "แสดงเคล็ดลับทอนกลม",
     "currencyDialogTitle": "สกุลเงินและชนิดเงิน",
     "presetLabel": "สกุลเงิน",
@@ -3873,10 +3995,14 @@ const messages = {
     "billUnit": "ธนบัตร",
     "coinUnit": "เหรียญ",
     "floatAriaFmt": "เงินตั้งต้น {denom}",
-    "actualAriaFmt": "นับจริง {denom}"
+    "actualAriaFmt": "นับจริง {denom}",
+    "fillExpectedBtn": "กรอกตามยอดควรมี",
+    "diffPendingFmt": "รอตรวจนับ {count}",
+    "toastTipAppliedFmt": "เพิ่ม +{extra} แล้ว",
+    "decimalKeyAria": "จุดทศนิยม",
+    "legacyDenomTag": "เดิม"
   }
 };
-
 function matchLanguage(tag) {
   if (!tag) return;
   const [base, ...parts] = tag.toLowerCase().replaceAll('_', '-').split('-');
@@ -4090,26 +4216,134 @@ function getCurrency(code, customCfg) {
   return PRESET_CURRENCIES[code] || PRESET_CURRENCIES.TWD;
 }
 
-// Greedy change breakdown honoring disabled denominations (e.g. out of 500 bills).
+function gcd(a, b) {
+  let x = Math.abs(Math.trunc(a));
+  let y = Math.abs(Math.trunc(b));
+  while (y !== 0) {
+    const t = x % y;
+    x = y;
+    y = t;
+  }
+  return x || 1;
+}
+
+// Parse user-typed due string into integer minor units.
+// For 2-decimal currencies, "5" => 500 ($5.00), "12.5" => 1250 ($12.50), ".75" => 75 ($0.75).
+function parseDueInputMinor(raw, decimals) {
+  if (typeof raw !== 'string' || !raw) return 0;
+  if (decimals !== 2) {
+    const clean = raw.replace(/\D/g, '');
+    if (!clean) return 0;
+    const n = Number(clean);
+    return Number.isSafeInteger(n) && n >= 0 ? n : 0;
+  }
+  const match = /^(\d*)(?:\.(\d{0,2}))?$/.exec(raw);
+  if (!match) return 0;
+  const whole = match[1] ? Number(match[1]) : 0;
+  const fracStr = (match[2] || '').padEnd(2, '0');
+  const frac = Number(fracStr);
+  const total = whole * 100 + frac;
+  return Number.isSafeInteger(total) && total >= 0 ? total : 0;
+}
+
+function formatDueInputDisplay(raw, currency) {
+  const decimals = currency?.decimals === 2 ? 2 : 0;
+  const minor = parseDueInputMinor(raw, decimals);
+  if (decimals !== 2 || !raw || !raw.includes('.')) {
+    return formatMoney(minor, currency);
+  }
+  const [wholePart, fracPart = ''] = raw.split('.');
+  const wholeNum = wholePart ? Number(wholePart) : 0;
+  const symbol = currency?.symbol || '';
+  const sep = /^[A-Za-z]{2,}\$$/.test(symbol) ? ' ' : '';
+  return symbol + sep + wholeNum.toLocaleString('en-US') + '.' + fracPart;
+}
+
+// Bounded DP change breakdown (minimum pieces, largest denominations on ties, minimum remainder if exact is impossible).
 function calculateChange(amountMinor, currency, disabledSet) {
   const target = Math.max(0, Math.trunc(Number(amountMinor) || 0));
   const disabled = disabledSet instanceof Set ? disabledSet : new Set(disabledSet || []);
-  const items = [];
-  const counts = {};
-  let rem = target;
-  const sorted = [...currency.denoms].sort((a, b) => b.value - a.value);
-  for (const d of sorted) {
-    if (disabled.has(d.value)) continue;
-    if (rem >= d.value) {
-      const n = Math.floor(rem / d.value);
-      if (n > 0) {
-        items.push({ denom: d, count: n });
-        counts[d.value] = n;
-        rem -= n * d.value;
+  const active = [...currency.denoms]
+    .filter(d => !disabled.has(d.value) && d.value > 0)
+    .sort((a, b) => b.value - a.value);
+
+  if (target === 0 || active.length === 0) {
+    return { total: target, items: [], counts: {}, remainder: target };
+  }
+
+  if (active.length === 1) {
+    const d = active[0];
+    const n = Math.floor(target / d.value);
+    const items = n > 0 ? [{ denom: d, count: n }] : [];
+    const counts = n > 0 ? { [d.value]: n } : {};
+    return { total: target, items, counts, remainder: target - n * d.value };
+  }
+
+  // Compress by GCD of active denominations to keep DP table tiny (e.g. HKD without cents => gcd=100).
+  let g = active[0].value;
+  for (let i = 1; i < active.length; i++) g = gcd(g, active[i].value);
+  const scaledDenoms = active.map(d => d.value / g);
+  const remFromGcd = target % g;
+  const scaledTarget = Math.floor(target / g);
+
+  const DP_LIMIT = 20000;
+  let preLargest = 0;
+  let dpTarget = scaledTarget;
+  if (dpTarget > DP_LIMIT) {
+    const maxD = scaledDenoms[0];
+    const reserve = Math.min(DP_LIMIT, Math.max(maxD * 4, 2000));
+    preLargest = Math.floor((dpTarget - reserve) / maxD);
+    dpTarget -= preLargest * maxD;
+  }
+
+  const INF = 0x3fffffff;
+  const dp = new Int32Array(dpTarget + 1);
+  const parent = new Int16Array(dpTarget + 1);
+  dp.fill(INF);
+  parent.fill(-1);
+  dp[0] = 0;
+
+  for (let x = 1; x <= dpTarget; x++) {
+    let bestPieces = INF;
+    let bestIdx = -1;
+    for (let i = 0; i < scaledDenoms.length; i++) {
+      const dv = scaledDenoms[i];
+      if (dv <= x) {
+        const cand = dp[x - dv] + 1;
+        if (cand < bestPieces) {
+          bestPieces = cand;
+          bestIdx = i;
+        }
       }
     }
+    dp[x] = bestPieces;
+    parent[x] = bestIdx;
   }
-  return { total: target, items, counts, remainder: rem };
+
+  let best = dpTarget;
+  while (best > 0 && dp[best] >= INF) best--;
+
+  const pieceCounts = new Int32Array(active.length);
+  if (preLargest > 0) pieceCounts[0] += preLargest;
+  let cur = best;
+  while (cur > 0) {
+    const idx = parent[cur];
+    if (idx < 0) break;
+    pieceCounts[idx] += 1;
+    cur -= scaledDenoms[idx];
+  }
+
+  const items = [];
+  const counts = {};
+  for (let i = 0; i < active.length; i++) {
+    const n = pieceCounts[i];
+    if (n > 0) {
+      items.push({ denom: active[i], count: n });
+      counts[active[i].value] = n;
+    }
+  }
+  const remainder = remFromGcd + (dpTarget - best) * g;
+  return { total: target, items, counts, remainder };
 }
 
 // Optional helpful hint: if customer adds a small extra amount so vendor can return a single cleaner bill/coin.
@@ -4139,6 +4373,7 @@ function suggestRoundUpTip(dueMinor, paidMinor, currency, disabledSet) {
 }
 
 // Summarize cashbox reconciliation for the closing denomination count table.
+// Unfilled actual counts stay uncounted (actual: null, diff: null) rather than silently assuming balanced.
 function computeLedgerSummary(sales, openingFloat, actualCounts, currency) {
   const rows = [];
   let totalSalesMinor = 0;
@@ -4147,6 +4382,8 @@ function computeLedgerSummary(sales, openingFloat, actualCounts, currency) {
   let totalFloatMinor = 0;
   let totalExpectedMinor = 0;
   let totalActualMinor = 0;
+  let countedExpectedMinor = 0;
+  let countedRowCount = 0;
 
   const inflow = {};
   const outflow = {};
@@ -4162,21 +4399,54 @@ function computeLedgerSummary(sales, openingFloat, actualCounts, currency) {
     }
   }
 
-  for (const d of currency.denoms) {
+  // Preserve historical denominations (e.g. if user edited CUSTOM currency denoms mid-session).
+  const denomList = currency.denoms.map(d => ({ denom: d, legacy: false }));
+  const knownValues = new Set(currency.denoms.map(d => String(d.value)));
+  const extraKeys = new Set([
+    ...Object.keys(inflow),
+    ...Object.keys(outflow),
+    ...Object.keys(openingFloat || {}),
+    ...Object.keys(actualCounts || {})
+  ]);
+  for (const key of extraKeys) {
+    if (knownValues.has(key)) continue;
+    const val = Number(key);
+    if (!Number.isSafeInteger(val) || val <= 0) continue;
+    const fl = Math.max(0, Math.trunc(Number(openingFloat?.[key]) || 0));
+    const inf = Math.max(0, Math.trunc(Number(inflow[key]) || 0));
+    const out = Math.max(0, Math.trunc(Number(outflow[key]) || 0));
+    const hasAct = actualCounts && Object.hasOwn(actualCounts, key) && actualCounts[key] !== '' && actualCounts[key] !== null;
+    if (fl === 0 && inf === 0 && out === 0 && !hasAct) continue;
+    denomList.push({
+      denom: { value: val, label: formatDenomLabel(val, currency.decimals), type: 'coin' },
+      legacy: true
+    });
+  }
+  denomList.sort((a, b) => b.denom.value - a.denom.value);
+
+  for (const { denom: d, legacy } of denomList) {
     const key = String(d.value);
     const fl = Math.max(0, Math.trunc(Number(openingFloat?.[key]) || 0));
     const inf = Math.max(0, Math.trunc(Number(inflow[key]) || 0));
     const out = Math.max(0, Math.trunc(Number(outflow[key]) || 0));
     const expected = fl + inf - out;
-    const hasActual = actualCounts && Object.hasOwn(actualCounts, key) && actualCounts[key] !== '' && actualCounts[key] !== null;
-    const actual = hasActual ? Math.max(0, Math.trunc(Number(actualCounts[key]) || 0)) : expected;
-    const diff = actual - expected;
+    const hasActual = Boolean(
+      actualCounts && Object.hasOwn(actualCounts, key) &&
+      actualCounts[key] !== '' && actualCounts[key] !== null && actualCounts[key] !== undefined
+    );
+    const actual = hasActual ? Math.max(0, Math.trunc(Number(actualCounts[key]) || 0)) : null;
+    const diff = hasActual ? actual - expected : null;
 
     totalFloatMinor += fl * d.value;
     totalExpectedMinor += expected * d.value;
-    totalActualMinor += actual * d.value;
+    if (hasActual) {
+      countedRowCount += 1;
+      totalActualMinor += actual * d.value;
+      countedExpectedMinor += expected * d.value;
+    }
     rows.push({
       denom: d,
+      legacy,
       float: fl,
       inflow: inf,
       outflow: out,
@@ -4187,6 +4457,11 @@ function computeLedgerSummary(sales, openingFloat, actualCounts, currency) {
     });
   }
 
+  const uncountedRowCount = rows.length - countedRowCount;
+  const allCounted = rows.length > 0 && uncountedRowCount === 0;
+  const countedDiffMinor = totalActualMinor - countedExpectedMinor;
+  const totalDiffMinor = allCounted ? totalActualMinor - totalExpectedMinor : null;
+
   return {
     saleCount: sales.length,
     totalSalesMinor,
@@ -4195,7 +4470,12 @@ function computeLedgerSummary(sales, openingFloat, actualCounts, currency) {
     totalFloatMinor,
     totalExpectedMinor,
     totalActualMinor,
-    totalDiffMinor: totalActualMinor - totalExpectedMinor,
+    countedExpectedMinor,
+    countedDiffMinor,
+    countedRowCount,
+    uncountedRowCount,
+    allCounted,
+    totalDiffMinor,
     rows
   };
 }
@@ -4208,6 +4488,8 @@ if (typeof module !== 'undefined') {
     getCurrency,
     formatMoney,
     formatPlainAmount,
+    parseDueInputMinor,
+    formatDueInputDisplay,
     calculateChange,
     suggestRoundUpTip,
     computeLedgerSummary
@@ -4222,7 +4504,7 @@ if (typeof module !== 'undefined') {
   const LANG_KEY = 'change-tray.language';
   const STATE_KEY = 'change-tray.state';
   const SCHEMA_VERSION = 1;
-  const MAX_DUE_DIGITS = 8;
+  const MAX_WHOLE_DIGITS = 8;
 
   const languageSelect = el('language');
   const helpDialog = el('helpDialog');
@@ -4276,7 +4558,7 @@ if (typeof module !== 'undefined') {
         }
       }
       base.showTip = parsed.showTip !== false;
-      base.dueDigits = typeof parsed.dueDigits === 'string' && /^\d{0,8}$/.test(parsed.dueDigits)
+      base.dueDigits = typeof parsed.dueDigits === 'string' && /^\d{0,8}(?:\.\d{0,2})?$/.test(parsed.dueDigits)
         ? parsed.dueDigits : '';
       if (parsed.paidCounts && typeof parsed.paidCounts === 'object') {
         for (const [k, v] of Object.entries(parsed.paidCounts)) {
@@ -4345,10 +4627,8 @@ if (typeof module !== 'undefined') {
     return state.ledgers[code];
   }
 
-  function dueMinorOf() {
-    if (!state.dueDigits) return 0;
-    const n = Number(state.dueDigits);
-    return Number.isSafeInteger(n) && n >= 0 ? n : 0;
+  function dueMinorOf(currency = activeCurrency()) {
+    return parseDueInputMinor(state.dueDigits, currency.decimals);
   }
 
   function paidMinorOf(currency = activeCurrency()) {
@@ -4377,8 +4657,16 @@ if (typeof module !== 'undefined') {
     if (!node) return;
     node.textContent = text;
     node.hidden = false;
+    if (typeof node.showPopover === 'function') {
+      try { node.showPopover(); } catch {}
+    }
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { node.hidden = true; }, 1900);
+    toastTimer = setTimeout(() => {
+      if (typeof node.hidePopover === 'function') {
+        try { node.hidePopover(); } catch {}
+      }
+      node.hidden = true;
+    }, 1900);
   }
 
   function fmt(templateStr, fallback, vars) {
@@ -4427,9 +4715,16 @@ if (typeof module !== 'undefined') {
     }
     billsRow.hidden = billsRow.children.length === 0;
     coinsRow.hidden = coinsRow.children.length === 0;
+    billsRow.classList.toggle('is-scroll', billsRow.children.length > 4);
+    coinsRow.classList.toggle('is-scroll', coinsRow.children.length > 4);
+
+    const hasDec = cur.decimals === 2;
+    el('keypad').classList.toggle('has-decimal', hasDec);
+    el('keyDotBtn').hidden = !hasDec;
   }
 
   function renderReceivedChips(cur) {
+    const strip = el('receivedStrip');
     const container = el('receivedChips');
     container.replaceChildren();
     const sorted = [...cur.denoms].sort((a, b) => b.value - a.value);
@@ -4457,12 +4752,7 @@ if (typeof module !== 'undefined') {
       });
       container.append(chip);
     }
-    if (!any) {
-      const empty = document.createElement('span');
-      empty.className = 'strip-label';
-      empty.textContent = '—';
-      container.append(empty);
-    }
+    strip.hidden = !any;
   }
 
   function renderTrayWell(cur, due, paid, disabled) {
@@ -4609,23 +4899,25 @@ if (typeof module !== 'undefined') {
   function renderOrder() {
     const cur = activeCurrency();
     const disabled = disabledSet();
-    const due = dueMinorOf();
+    const due = dueMinorOf(cur);
     const paid = paidMinorOf(cur);
 
-    el('dueValue').textContent = formatMoney(due, cur);
+    el('dueValue').textContent = formatDueInputDisplay(state.dueDigits, cur);
     el('paidValue').textContent = formatMoney(paid, cur);
     renderReceivedChips(cur);
     renderTrayWell(cur, due, paid, disabled);
 
     el('undoBtn').disabled = undoStack.length === 0;
-    el('clearOrderBtn').disabled = due === 0 && paid === 0;
+    el('clearOrderBtn').disabled = !state.dueDigits && paid === 0;
     el('exactPayBtn').disabled = due === 0;
     el('completeBtn').disabled = !(due > 0 && paid >= due);
     renderTopBadges();
   }
 
-  // Keypad handling
+  // Keypad handling (supports natural decimal entry for 2-decimal currencies)
   function handleKey(key) {
+    const cur = activeCurrency();
+    const hasDec = cur.decimals === 2;
     if (key === 'clear') {
       if (!state.dueDigits) return;
       pushUndo();
@@ -4634,14 +4926,52 @@ if (typeof module !== 'undefined') {
       if (!state.dueDigits) return;
       pushUndo();
       state.dueDigits = state.dueDigits.slice(0, -1);
-    } else if (/^\d$/.test(key)) {
-      if (state.dueDigits.length >= MAX_DUE_DIGITS) return;
-      if (state.dueDigits === '' && key === '0') return;
+    } else if (key === '.') {
+      if (!hasDec || state.dueDigits.includes('.')) return;
       pushUndo();
-      state.dueDigits += key;
+      state.dueDigits = state.dueDigits ? state.dueDigits + '.' : '0.';
+    } else if (/^\d$/.test(key)) {
+      if (hasDec && state.dueDigits.includes('.')) {
+        const [, frac = ''] = state.dueDigits.split('.');
+        if (frac.length >= 2) return;
+        pushUndo();
+        state.dueDigits += key;
+      } else {
+        if (state.dueDigits.length >= MAX_WHOLE_DIGITS) return;
+        if (state.dueDigits === '' && key === '0') {
+          if (!hasDec) return;
+          pushUndo();
+          state.dueDigits = '0';
+        } else if (state.dueDigits === '0') {
+          if (key === '0') return;
+          pushUndo();
+          state.dueDigits = key;
+        } else {
+          pushUndo();
+          state.dueDigits += key;
+        }
+      }
     }
     saveState();
     renderOrder();
+  }
+
+  function applyRoundUpTip() {
+    const cur = activeCurrency();
+    const disabled = disabledSet();
+    const due = dueMinorOf(cur);
+    const paid = paidMinorOf(cur);
+    const suggestion = suggestRoundUpTip(due, paid, cur, disabled);
+    if (!suggestion) return;
+    const extraBreakdown = calculateChange(suggestion.askExtra, cur, disabled);
+    if (extraBreakdown.remainder !== 0) return;
+    pushUndo();
+    for (const [k, count] of Object.entries(extraBreakdown.counts)) {
+      state.paidCounts[k] = (state.paidCounts[k] || 0) + count;
+    }
+    saveState();
+    renderOrder();
+    showToast(t('toastTipAppliedFmt', { extra: formatMoney(suggestion.askExtra, cur) }));
   }
 
   function applyExactPayment() {
@@ -4740,6 +5070,12 @@ if (typeof module !== 'undefined') {
       const tr = document.createElement('tr');
       const tdDenom = document.createElement('td');
       tdDenom.textContent = row.denom.label;
+      if (row.legacy) {
+        const tag = document.createElement('span');
+        tag.className = 'legacy-tag';
+        tag.textContent = t('legacyDenomTag');
+        tdDenom.append(tag);
+      }
 
       const tdFloat = document.createElement('td');
       const floatInput = document.createElement('input');
@@ -4751,12 +5087,15 @@ if (typeof module !== 'undefined') {
       floatInput.className = 'recon-input';
       floatInput.value = String(row.float);
       floatInput.setAttribute('aria-label', t('floatAriaFmt', { denom: row.denom.label }));
-      floatInput.addEventListener('change', () => {
+      floatInput.addEventListener('input', () => {
         const val = Math.max(0, Math.min(99999, Math.trunc(Number(floatInput.value) || 0)));
-        floatInput.value = String(val);
         ledger.floatCounts[String(row.denom.value)] = val;
         saveState();
         renderLedgerTotalsOnly();
+      });
+      floatInput.addEventListener('blur', () => {
+        const val = Math.max(0, Math.min(99999, Math.trunc(Number(floatInput.value) || 0)));
+        floatInput.value = String(val);
       });
       tdFloat.append(floatInput);
 
@@ -4792,8 +5131,13 @@ if (typeof module !== 'undefined') {
 
       const tdDiff = document.createElement('td');
       tdDiff.dataset.diffFor = String(row.denom.value);
-      tdDiff.className = row.diff === 0 ? 'diff-ok' : 'diff-bad';
-      tdDiff.textContent = row.diff === 0 ? '0' : (row.diff > 0 ? '+' + row.diff : '−' + Math.abs(row.diff));
+      if (!row.hasActual) {
+        tdDiff.className = 'diff-pending';
+        tdDiff.textContent = '—';
+      } else {
+        tdDiff.className = row.diff === 0 ? 'diff-ok' : 'diff-bad';
+        tdDiff.textContent = row.diff === 0 ? '0' : (row.diff > 0 ? '+' + row.diff : '−' + Math.abs(row.diff));
+      }
 
       tr.append(tdDenom, tdFloat, tdIn, tdOut, tdExp, tdActual, tdDiff);
       tbody.append(tr);
@@ -4839,16 +5183,25 @@ if (typeof module !== 'undefined') {
       if (expCell) expCell.textContent = String(row.expected);
       const diffCell = el('reconBody').querySelector(`[data-diff-for="${row.denom.value}"]`);
       if (diffCell) {
-        diffCell.className = row.diff === 0 ? 'diff-ok' : 'diff-bad';
-        diffCell.textContent = row.diff === 0 ? '0' : (row.diff > 0 ? '+' + row.diff : '−' + Math.abs(row.diff));
+        if (!row.hasActual) {
+          diffCell.className = 'diff-pending';
+          diffCell.textContent = '—';
+        } else {
+          diffCell.className = row.diff === 0 ? 'diff-ok' : 'diff-bad';
+          diffCell.textContent = row.diff === 0 ? '0' : (row.diff > 0 ? '+' + row.diff : '−' + Math.abs(row.diff));
+        }
       }
-      const actInput = el('reconBody').querySelector(`[data-expected-for="${row.denom.value}"]`)?.nextElementSibling?.querySelector('input');
+      const actInput = expCell?.nextElementSibling?.querySelector('input');
       if (actInput) actInput.placeholder = String(row.expected);
     }
     el('totalExpectedVal').textContent = formatMoney(summary.totalExpectedMinor, cur);
-    el('totalActualVal').textContent = formatMoney(summary.totalActualMinor, cur);
+    el('totalActualVal').textContent = summary.countedRowCount > 0
+      ? formatMoney(summary.totalActualMinor, cur) : '—';
     const diffNode = el('totalDiffVal');
-    if (summary.totalDiffMinor === 0) {
+    if (!summary.allCounted) {
+      diffNode.textContent = t('diffPendingFmt', { count: summary.uncountedRowCount });
+      diffNode.className = 'diff-pending';
+    } else if (summary.totalDiffMinor === 0) {
       diffNode.textContent = t('diffBalanced');
       diffNode.className = 'diff-ok';
     } else {
@@ -4856,6 +5209,7 @@ if (typeof module !== 'undefined') {
       diffNode.textContent = sign + formatMoney(summary.totalDiffMinor, cur);
       diffNode.className = 'diff-bad';
     }
+    el('fillExpectedBtn').disabled = summary.allCounted;
   }
 
   function resetClearConfirm() {
@@ -4869,6 +5223,11 @@ if (typeof module !== 'undefined') {
     const ledger = ensureLedger();
     const summary = computeLedgerSummary(ledger.sales, ledger.floatCounts, ledger.actualCounts, cur);
     const now = new Date().toLocaleString(currentLang());
+    const diffSummary = !summary.allCounted
+      ? t('diffPendingFmt', { count: summary.uncountedRowCount })
+      : (summary.totalDiffMinor === 0
+        ? t('diffBalanced')
+        : (summary.totalDiffMinor > 0 ? '+' : '') + formatMoney(summary.totalDiffMinor, cur));
     const lines = [
       t('reportTitle') + ` (${cur.code})`,
       `${t('reportDate')}: ${now}`,
@@ -4876,12 +5235,13 @@ if (typeof module !== 'undefined') {
       `${t('reportRevenue')}: ${formatMoney(summary.totalSalesMinor, cur)}`,
       `${t('reportFloat')}: ${formatMoney(summary.totalFloatMinor, cur)}`,
       `${t('reportExpected')}: ${formatMoney(summary.totalExpectedMinor, cur)}`,
-      `${t('reportActual')}: ${formatMoney(summary.totalActualMinor, cur)}`,
-      `${t('reportDiff')}: ${summary.totalDiffMinor === 0 ? t('diffBalanced') : (summary.totalDiffMinor > 0 ? '+' : '') + formatMoney(summary.totalDiffMinor, cur)}`,
+      `${t('reportActual')}: ${summary.countedRowCount > 0 ? formatMoney(summary.totalActualMinor, cur) : '—'}`,
+      `${t('reportDiff')}: ${diffSummary}`,
       '---'
     ];
     for (const r of summary.rows) {
-      lines.push(`${r.denom.label}: ${t('colFloat')} ${r.float} | +${r.inflow} | −${r.outflow} | ${t('colExpected')} ${r.expected} | ${t('colActual')} ${r.actual}`);
+      const actText = r.hasActual ? String(r.actual) : '—';
+      lines.push(`${r.denom.label}: ${t('colFloat')} ${r.float} | +${r.inflow} | −${r.outflow} | ${t('colExpected')} ${r.expected} | ${t('colActual')} ${actText}`);
     }
     return lines.join('\n');
   }
@@ -4969,8 +5329,6 @@ if (typeof module !== 'undefined') {
   }
 
   function syncPrefCheckboxes() {
-    const twdDisabled = new Set(state.disabledByCurrency.TWD || []);
-    el('prefHide500').checked = twdDisabled.has(500);
     el('prefShowTip').checked = state.showTip;
   }
 
@@ -4997,6 +5355,7 @@ if (typeof module !== 'undefined') {
     el('ledgerClose').setAttribute('aria-label', dict.close);
     el('currencyClose').setAttribute('aria-label', dict.close);
     el('keyBackBtn').setAttribute('aria-label', dict.backspaceKey);
+    el('keyDotBtn').setAttribute('aria-label', dict.decimalKeyAria);
     for (const node of document.querySelectorAll('[data-text]')) {
       const k = node.dataset.text;
       if (Object.hasOwn(dict, k)) node.textContent = dict[k];
@@ -5052,16 +5411,6 @@ if (typeof module !== 'undefined') {
     await copyTextSafe(shareUrl, t('shareCopied'), t('shareFailed'));
   };
 
-  el('prefHide500').onchange = () => {
-    const next = new Set(state.disabledByCurrency.TWD || []);
-    if (el('prefHide500').checked) next.add(500);
-    else next.delete(500);
-    state.disabledByCurrency.TWD = [...next];
-    saveState();
-    renderDenomBoard();
-    renderOrder();
-    if (currencyDialog.open) renderCurrencyDialog();
-  };
   el('prefShowTip').onchange = () => {
     state.showTip = el('prefShowTip').checked;
     saveState();
@@ -5073,6 +5422,11 @@ if (typeof module !== 'undefined') {
     btn.addEventListener('click', () => handleKey(btn.dataset.key));
   }
 
+  el('roundUpTip').onclick = applyRoundUpTip;
+  el('disabledNotice').onclick = () => {
+    renderCurrencyDialog();
+    currencyDialog.showModal();
+  };
   el('exactPayBtn').onclick = applyExactPayment;
   el('undoBtn').onclick = undoLast;
   el('completeBtn').onclick = completeSale;
@@ -5134,6 +5488,18 @@ if (typeof module !== 'undefined') {
   };
   el('tabClosing').onclick = () => setLedgerTab('closing');
   el('tabHistory').onclick = () => setLedgerTab('history');
+  el('fillExpectedBtn').onclick = () => {
+    const cur = activeCurrency();
+    const ledger = ensureLedger();
+    const summary = computeLedgerSummary(ledger.sales, ledger.floatCounts, ledger.actualCounts, cur);
+    for (const row of summary.rows) {
+      if (!row.hasActual) {
+        ledger.actualCounts[String(row.denom.value)] = Math.max(0, row.expected);
+      }
+    }
+    saveState();
+    renderLedger();
+  };
   el('copyReportBtn').onclick = () => copyTextSafe(buildClosingReportText(), t('reportCopied'), t('shareFailed'));
   el('undoLastSaleBtn').onclick = () => {
     const ledger = ensureLedger();
@@ -5204,6 +5570,9 @@ if (typeof module !== 'undefined') {
     if (/^\d$/.test(event.key)) {
       event.preventDefault();
       handleKey(event.key);
+    } else if (event.key === '.') {
+      event.preventDefault();
+      handleKey('.');
     } else if (event.key === 'Backspace') {
       event.preventDefault();
       handleKey('back');
@@ -5214,6 +5583,8 @@ if (typeof module !== 'undefined') {
       if (dueMinorOf() > 0 && paidMinorOf() >= dueMinorOf()) {
         event.preventDefault();
         completeSale();
+      } else if (event.target?.closest?.('#keypad, #clearOrderBtn')) {
+        event.preventDefault();
       }
     } else if (event.key.toLowerCase() === 'z') {
       event.preventDefault();

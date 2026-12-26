@@ -38,13 +38,12 @@
       <div class="brand-group">
         <h1 class="app-title" data-text="appName">Change Tray</h1>
         <span class="meta-line" dir="ltr">
-          <small id="version">v001</small>
+          <small id="version">v002</small>
           <span class="beta-tag">· Beta</span>
           <span class="byline">by TaiOne</span>
         </span>
       </div>
       <div class="topbar-controls">
-        <select id="language" aria-label="Language"></select>
         <button id="help" type="button" class="icon-btn" aria-label="Help" aria-haspopup="dialog">?</button>
       </div>
     </header>
@@ -57,7 +56,7 @@
         </svg>
         <span id="currencyBtnText" dir="ltr">NT$ TWD</span>
       </button>
-      <span id="disabledNotice" class="disabled-pill" hidden></span>
+      <button id="disabledNotice" type="button" class="disabled-pill" aria-haspopup="dialog" hidden></button>
       <button id="ledgerBtn" type="button" class="pill-btn pill-ledger" aria-haspopup="dialog">
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <rect x="4" y="4" width="16" height="16" rx="2.5"/>
@@ -88,7 +87,7 @@
         <div class="leather-tray" id="leatherTray" data-state="idle">
           <div class="tray-header">
             <span id="trayStatusText" class="tray-status" data-text="readyPrompt">Enter total, then tap cash received</span>
-            <span id="roundUpTip" class="tip-pill" hidden></span>
+            <button id="roundUpTip" type="button" class="tip-pill" hidden></button>
           </div>
           <div id="trayOutput" class="tray-well" aria-live="polite">
             <div class="tray-placeholder">
@@ -102,12 +101,15 @@
           <div id="remainderBanner" class="remainder-warn" role="status" hidden></div>
         </div>
 
-        <div class="received-strip" id="receivedStrip">
+        <div class="received-strip" id="receivedStrip" hidden>
           <span class="strip-label" data-text="receivedStripLabel">Received</span>
           <div id="receivedChips" class="received-chips"></div>
         </div>
 
         <div class="action-bar">
+          <button id="clearOrderBtn" type="button" class="act-btn act-clear" disabled>
+            <span data-text="clearOrderBtn">Clear</span>
+          </button>
           <button id="undoBtn" type="button" class="act-btn act-undo" disabled>
             <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M9 14L4 9l5-5"/>
@@ -120,9 +122,6 @@
               <path d="M20 6L9 17l-5-5"/>
             </svg>
             <span data-text="completeBtn">Complete Sale</span>
-          </button>
-          <button id="clearOrderBtn" type="button" class="act-btn act-clear" disabled>
-            <span data-text="clearOrderBtn">Clear</span>
           </button>
         </div>
       </section>
@@ -150,6 +149,7 @@
           <button type="button" class="key-btn" data-key="3">3</button>
           <button type="button" class="key-btn key-muted" data-key="clear" data-text="clearDueKey">C</button>
           <button type="button" class="key-btn" data-key="0">0</button>
+          <button type="button" class="key-btn key-dot" data-key="." id="keyDotBtn" aria-label="Decimal point" hidden>.</button>
           <button type="button" class="key-btn key-muted" data-key="back" id="keyBackBtn" aria-label="Backspace">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M21 6H9l-6 6 6 6h12a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1z"/>
@@ -161,7 +161,7 @@
     </div>
   </main>
 
-  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <div id="toast" class="toast" popover="manual" role="status" aria-live="polite" hidden></div>
 
   <!-- Ledger & Closing Denomination Reconciliation Dialog -->
   <dialog id="ledgerDialog" class="modal-dialog modal-wide" aria-labelledby="ledgerTitle">
@@ -198,6 +198,9 @@
           </thead>
           <tbody id="reconBody"></tbody>
         </table>
+      </div>
+      <div class="recon-bar">
+        <button id="fillExpectedBtn" type="button" class="mini-btn" data-text="fillExpectedBtn">Fill expected</button>
       </div>
       <div class="recon-totals" dir="ltr">
         <div><span data-text="totalExpectedLabel">Expected cash</span><strong id="totalExpectedVal">NT$0</strong></div>
@@ -294,13 +297,10 @@
 
     <div class="pref-section">
       <h3 data-text="prefTitle">Preferences</h3>
-      <label class="pref-row">
-        <input id="prefHide500" type="checkbox">
-        <span>
-          <strong data-text="prefHide500Label">No 500-bill change (TWD)</strong>
-          <small data-text="prefHide500Hint">Use 100 bills instead when out of 500 notes.</small>
-        </span>
-      </label>
+      <div class="lang-pref-row">
+        <label class="field-label" for="language" data-text="language">Language</label>
+        <select id="language" class="full-select" aria-label="Language"></select>
+      </div>
       <label class="pref-row">
         <input id="prefShowTip" type="checkbox">
         <span>

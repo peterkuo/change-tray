@@ -141,7 +141,7 @@ button:not(:disabled):active {
   user-select: text;
 }
 .meta-line small { font-size: inherit; font-variant-numeric: tabular-nums; }
-.beta-tag { color: var(--accent); font-weight: 600; }
+.beta-tag { color: var(--ink-muted); font-weight: 500; opacity: 0.85; }
 .byline { color: var(--ink-muted); }
 
 .topbar-controls {
@@ -149,15 +149,6 @@ button:not(:disabled):active {
   align-items: center;
   gap: 6px;
   flex-shrink: 0;
-}
-
-#language {
-  min-width: max(7.4rem, 112px);
-  max-width: 9.8rem;
-  padding: 6px 8px;
-  font-size: 0.88rem;
-  white-space: nowrap;
-  background: var(--surface);
 }
 
 .icon-btn {
@@ -182,7 +173,7 @@ button:not(:disabled):active {
 }
 
 .pill-btn {
-  min-height: 38px;
+  min-height: 44px;
   padding: 5px 12px;
   border-radius: 999px;
   background: var(--surface);
@@ -202,44 +193,60 @@ button:not(:disabled):active {
 }
 
 .disabled-pill {
+  min-height: 36px;
+  min-width: 0;
   font-size: 0.78rem;
-  padding: 4px 10px;
+  font-weight: 550;
+  padding: 4px 11px;
   border-radius: 999px;
   background: var(--warn-bg);
   color: var(--warn-ink);
   border: 1px solid #6b372c;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
 }
 .disabled-pill[hidden] { display: none; }
 
-/* Main Grid: stacked thumb-first on mobile, side-by-side leather desk on desktop */
+/* Main Grid: thumb-first bottom action bar on mobile, side-by-side leather desk on desktop */
 .desk-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 10px;
-  min-width: 0;
-}
-
-@media (min-width: 860px) {
-  .desk-grid {
-    grid-template-columns: minmax(340px, 0.92fr) minmax(380px, 1.18fr);
-    grid-template-areas: "input tray";
-    gap: 16px;
-    align-items: stretch;
-  }
-  .input-pane { grid-area: input; }
-  .tray-pane { grid-area: tray; }
-}
-
-.tray-pane,
-.input-pane {
   display: flex;
   flex-direction: column;
   gap: 6px;
   min-width: 0;
 }
+
+.tray-pane,
+.input-pane {
+  display: contents;
+}
+
+@media (max-width: 859px) {
+  .summary-strip { order: 1; }
+  .leather-tray { order: 2; }
+  .received-strip { order: 3; }
+  .denom-section { order: 4; }
+  .keypad { order: 5; }
+  .action-bar { order: 6; }
+}
+
 @media (min-width: 860px) {
+  .desk-grid {
+    display: grid;
+    grid-template-columns: minmax(340px, 0.92fr) minmax(380px, 1.18fr);
+    grid-template-areas: "input tray";
+    gap: 16px;
+    align-items: stretch;
+  }
   .tray-pane,
-  .input-pane { gap: 10px; }
+  .input-pane {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+  }
+  .input-pane { grid-area: input; }
+  .tray-pane { grid-area: tray; }
 }
 
 /* Summary Strip */
@@ -349,14 +356,19 @@ button:not(:disabled):active {
 .leather-tray[data-state="short"] .tray-status { color: var(--warn-ink); }
 
 .tip-pill {
-  font-size: 0.76rem;
-  padding: 2px 8px;
+  min-height: 32px;
+  min-width: 0;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 3px 10px;
   border-radius: 999px;
-  background: #332a1d;
-  border: 1px solid #785f37;
-  color: #f0d79e;
+  background: #352b1d;
+  border: 1px solid #8c6f3f;
+  color: #f4dca5;
   font-variant-numeric: tabular-nums;
+  box-shadow: 0 2px 6px #0000004d;
 }
+.tip-pill:hover { background: #413422; border-color: var(--accent); }
 .tip-pill[hidden] { display: none; }
 
 .tray-well {
@@ -429,10 +441,10 @@ button:not(:disabled):active {
   flex-direction: column;
   align-items: center;
   gap: 4px;
-  padding: 5px 8px;
+  padding: 4px 7px;
   border-radius: 10px;
-  background: #1c1814;
-  border: 1px solid #3c3228;
+  background: #1a161280;
+  border: 1px solid #3c322866;
 }
 
 .stack-visual {
@@ -549,6 +561,7 @@ button:not(:disabled):active {
   border: 1px solid var(--line);
   overflow-x: auto;
 }
+.received-strip[hidden] { display: none; }
 .strip-label {
   font-size: 0.74rem;
   color: var(--ink-muted);
@@ -579,10 +592,10 @@ button:not(:disabled):active {
   gap: 4px;
 }
 
-/* Action Bar */
+/* Action Bar: Clear far left, Undo center, Complete Sale dominant on right */
 .action-bar {
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: auto auto 1fr;
   gap: 8px;
 }
 .act-btn {
@@ -653,6 +666,26 @@ button:not(:disabled):active {
   gap: 6px;
   flex-wrap: wrap;
 }
+@media (max-width: 859px) {
+  .bills-row.is-scroll,
+  .coins-row.is-scroll {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+  }
+  .bills-row.is-scroll::-webkit-scrollbar,
+  .coins-row.is-scroll::-webkit-scrollbar { display: none; }
+  .bills-row.is-scroll .denom-btn.is-bill {
+    flex: 0 0 auto;
+    width: calc(82px * var(--scale, 1));
+    min-width: 68px;
+  }
+  .coins-row.is-scroll .denom-btn.is-coin {
+    flex: 0 0 auto;
+  }
+}
 
 .denom-btn {
   position: relative;
@@ -704,7 +737,7 @@ button:not(:disabled):active {
 /* Tactile Numeric Keypad */
 .keypad {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(12, 1fr);
   gap: 5px;
   background: var(--surface);
   border: 1px solid var(--line);
@@ -713,6 +746,7 @@ button:not(:disabled):active {
 }
 
 .key-btn {
+  grid-column: span 4;
   min-height: 44px;
   font-size: 1.18rem;
   font-weight: 600;
@@ -723,6 +757,14 @@ button:not(:disabled):active {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+}
+.key-btn[hidden] { display: none; }
+.keypad.has-decimal .key-btn:nth-child(n + 10) {
+  grid-column: span 3;
+}
+.key-dot {
+  font-size: 1.35rem;
+  font-weight: 700;
 }
 .key-muted {
   background: #241f1a;
@@ -735,11 +777,11 @@ button:not(:disabled):active {
   .denom-btn.is-bill { height: 52px; font-size: 1.05rem; }
 }
 
-/* Toast (non-shifting floating overlay) */
+/* Toast (R098 Top Layer popover so dialogs never cover it) */
 .toast {
   position: fixed;
-  left: 50%;
-  bottom: max(18px, env(safe-area-inset-bottom, 0px));
+  inset: auto auto max(18px, env(safe-area-inset-bottom, 0px)) 50%;
+  margin: 0;
   transform: translateX(-50%);
   padding: 9px 16px;
   border-radius: 999px;
@@ -814,6 +856,18 @@ button:not(:disabled):active {
   padding-top: 10px;
 }
 .pref-section h3 { margin: 0 0 8px; font-size: 0.96rem; }
+.lang-pref-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.lang-pref-row .full-select {
+  width: auto;
+  min-width: 9.5rem;
+  max-width: 14rem;
+}
 .pref-row {
   display: flex;
   align-items: flex-start;
@@ -913,6 +967,25 @@ button:not(:disabled):active {
 }
 .diff-ok { color: var(--ready-ink); }
 .diff-bad { color: var(--warn-ink); }
+.diff-pending { color: var(--ink-muted); }
+
+.legacy-tag {
+  display: inline-block;
+  margin-inline-start: 4px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: 0.68rem;
+  font-weight: 550;
+  background: #2f2822;
+  color: var(--ink-muted);
+  border: 1px solid var(--line);
+}
+
+.recon-bar {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 8px;
+}
 
 .recon-totals {
   margin-top: 10px;

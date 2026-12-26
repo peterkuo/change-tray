@@ -14,6 +14,8 @@ const {
   PRESET_CURRENCIES,
   buildCustomCurrency,
   formatMoney,
+  parseDueInputMinor,
+  formatDueInputDisplay,
   calculateChange,
   suggestRoundUpTip,
   computeLedgerSummary
@@ -409,19 +411,67 @@ test('USD minor-unit arithmetic avoids floating-point drift and custom currencie
   assert.deepEqual(calculateChange(137, thb, new Set()).counts, { 100: 1, 20: 1, 10: 1, 5: 1, 1: 2 });
 });
 
-test('closing ledger reconciliation computes expected cash and variance accurately', () => {
+test('bounded DP change breakdown solves non-greedy disabled-denom edge cases', () => {
+  // USD without 5¢ & 1¢: 30¢ must be 10¢×3 instead of greedy 25¢×1 + 5¢ remainder.
+  const usd30 = calculateChange(30, PRESET_CURRENCIES.USD, new Set([5, 1]));
+  assert.equal(usd30.remainder, 0);
+  assert.deepEqual(usd30.counts, { 10: 3 });
+
+  // EUR without 10c, 5c, 1c: 60c must be 20c×3 instead of 50c×1 + 10c remainder.
+  const eur60 = calculateChange(60, PRESET_CURRENCIES.EUR, new Set([10, 5, 1]));
+  assert.equal(eur60.remainder, 0);
+  assert.deepEqual(eur60.counts, { 20: 3 });
+
+  // HKD without $1 & cents: $6 (600) must be $2×3 instead of $5×1 + $1 remainder.
+  const hkd6 = calculateChange(600, PRESET_CURRENCIES.HKD, new Set([100, 50, 20, 10]));
+  assert.equal(hkd6.remainder, 0);
+  assert.deepEqual(hkd6.counts, { 200: 3 });
+});
+
+test('decimal due input parses natural major.minor entry cleanly', () => {
+  const usd = PRESET_CURRENCIES.USD;
+  assert.equal(parseDueInputMinor('5', 2), 500);
+  assert.equal(parseDueInputMinor('12.', 2), 1200);
+  assert.equal(parseDueInputMinor('12.5', 2), 1250);
+  assert.equal(parseDueInputMinor('0.75', 2), 75);
+  assert.equal(parseDueInputMinor('.25', 2), 25);
+  assert.equal(formatDueInputDisplay('5', usd), '$5.00');
+  assert.equal(formatDueInputDisplay('12.', usd), '$12.');
+  assert.equal(formatDueInputDisplay('12.5', usd), '$12.5');
+});
+
+test('closing ledger reconciliation requires actual counts and preserves legacy custom denoms', () => {
   const twd = PRESET_CURRENCIES.TWD;
-  const openingFloat = { 1000: 0, 500: 2, 100: 5, 50: 4, 10: 10, 5: 4, 1: 10 }; // 1000+500+200+100+20+10 = 1830
+  const openingFloat = { 1000: 0, 500: 2, 100: 5, 50: 4, 10: 10, 5: 4, 1: 10 }; // 1830
   const sales = [
     { dueMinor: 235, paidMinor: 1000, changeMinor: 765, paidCounts: { 1000: 1 }, changeCounts: { 500: 1, 100: 2, 50: 1, 10: 1, 5: 1 } }
   ];
-  const balanced = computeLedgerSummary(sales, openingFloat, {}, twd);
-  assert.equal(balanced.totalFloatMinor, 1830);
-  assert.equal(balanced.totalExpectedMinor, 2065); // 1830 + 235
+  // Unfilled actuals must NOT pretend to be balanced.
+  const pending = computeLedgerSummary(sales, openingFloat, {}, twd);
+  assert.equal(pending.totalFloatMinor, 1830);
+  assert.equal(pending.totalExpectedMinor, 2065); // 1830 + 235
+  assert.equal(pending.allCounted, false);
+  assert.equal(pending.uncountedRowCount, 7);
+  assert.equal(pending.totalDiffMinor, null);
+
+  // Fully filled exact actual counts => balanced (0 variance).
+  const actualExact = { 1000: 1, 500: 1, 100: 3, 50: 3, 10: 9, 5: 3, 1: 10 };
+  const balanced = computeLedgerSummary(sales, openingFloat, actualExact, twd);
+  assert.equal(balanced.allCounted, true);
+  assert.equal(balanced.totalActualMinor, 2065);
   assert.equal(balanced.totalDiffMinor, 0);
 
   const actualShort = { 1000: 1, 500: 1, 100: 2, 50: 3, 10: 9, 5: 3, 1: 10 }; // short 1x100
   const withShort = computeLedgerSummary(sales, openingFloat, actualShort, twd);
+  assert.equal(withShort.allCounted, true);
   assert.equal(withShort.totalActualMinor, 1965);
   assert.equal(withShort.totalDiffMinor, -100);
+
+  // Editing CUSTOM denominations mid-session must preserve removed denomination rows from past sales.
+  const editedCustom = buildCustomCurrency({ symbol: '$', decimals: 0, billsText: '100', coinsText: '10, 1' });
+  const customSales = [{ dueMinor: 20, paidMinor: 20, changeMinor: 0, paidCounts: { 20: 1 }, changeCounts: {} }];
+  const customSummary = computeLedgerSummary(customSales, {}, {}, editedCustom);
+  const legacyRow = customSummary.rows.find(r => r.denom.value === 20);
+  assert.ok(legacyRow && legacyRow.legacy === true && legacyRow.inflow === 1 && legacyRow.expected === 1);
+  assert.equal(customSummary.totalExpectedMinor, 20);
 });

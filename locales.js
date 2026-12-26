@@ -69,8 +69,6 @@ const messages = {
     "helpPrivacyTitle": "Privacy & offline.",
     "helpPrivacyBody": "Sales records, opening float, and custom currencies stay strictly on this device. Nothing is uploaded.",
     "prefTitle": "Preferences",
-    "prefHide500Label": "Avoid 500-bill change (TWD)",
-    "prefHide500Hint": "Break into 100 bills when you run low on 500 notes.",
     "prefTipLabel": "Show round-change tip",
     "currencyDialogTitle": "Currency & Tray Stock",
     "presetLabel": "Currency",
@@ -135,7 +133,12 @@ const messages = {
     "billUnit": "Bill",
     "coinUnit": "Coin",
     "floatAriaFmt": "Opening float for {denom}",
-    "actualAriaFmt": "Actual count for {denom}"
+    "actualAriaFmt": "Actual count for {denom}",
+    "fillExpectedBtn": "Fill expected",
+    "diffPendingFmt": "Pending {count}",
+    "toastTipAppliedFmt": "Added +{extra}",
+    "decimalKeyAria": "Decimal point",
+    "legacyDenomTag": "old"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -205,8 +208,6 @@ const messages = {
     "helpPrivacyTitle": "隱私與離線。",
     "helpPrivacyBody": "所有交易、備鈔與自訂幣別僅保存在本機，不會上傳至任何伺服器。",
     "prefTitle": "偏好設定",
-    "prefHide500Label": "不找 500 元鈔（台幣）",
-    "prefHide500Hint": "手邊缺 500 元時，自動改用百鈔找零。",
     "prefTipLabel": "顯示找整小提示",
     "currencyDialogTitle": "幣別與可找面額",
     "presetLabel": "選擇幣別",
@@ -271,7 +272,12 @@ const messages = {
     "billUnit": "紙鈔",
     "coinUnit": "硬幣",
     "floatAriaFmt": "{denom} 的開攤備鈔",
-    "actualAriaFmt": "{denom} 的實盤數量"
+    "actualAriaFmt": "{denom} 的實盤數量",
+    "fillExpectedBtn": "全填應有數",
+    "diffPendingFmt": "待盤點 {count} 項",
+    "toastTipAppliedFmt": "已補收 +{extra}",
+    "decimalKeyAria": "小數點",
+    "legacyDenomTag": "舊"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -341,8 +347,6 @@ const messages = {
     "helpPrivacyTitle": "隐私与离线。",
     "helpPrivacyBody": "所有记录与设置仅保存在本机，不会上传至任何服务器。",
     "prefTitle": "偏好设置",
-    "prefHide500Label": "不找 500 元钞（台币）",
-    "prefHide500Hint": "缺 500 元时自动改用百钞找零。",
     "prefTipLabel": "显示找整提示",
     "currencyDialogTitle": "币种与可找面额",
     "presetLabel": "选择币种",
@@ -407,7 +411,12 @@ const messages = {
     "billUnit": "纸币",
     "coinUnit": "硬币",
     "floatAriaFmt": "{denom} 的开摊备金",
-    "actualAriaFmt": "{denom} 的实盘数量"
+    "actualAriaFmt": "{denom} 的实盘数量",
+    "fillExpectedBtn": "全填应有数",
+    "diffPendingFmt": "待盘点 {count} 项",
+    "toastTipAppliedFmt": "已补收 +{extra}",
+    "decimalKeyAria": "小数点",
+    "legacyDenomTag": "旧"
   },
   "ja": {
     "name": "日本語",
@@ -477,8 +486,6 @@ const messages = {
     "helpPrivacyTitle": "プライバシーとオフライン。",
     "helpPrivacyBody": "売上・準備金・通貨設定は端末内のみに保存され、外部送信されません。",
     "prefTitle": "設定",
-    "prefHide500Label": "500元札をお釣りに使わない（TWD）",
-    "prefHide500Hint": "500元札が不足している時に100元札で返します。",
     "prefTipLabel": "お釣りスッキリ提案を表示",
     "currencyDialogTitle": "通貨と釣銭金種",
     "presetLabel": "通貨",
@@ -543,7 +550,12 @@ const messages = {
     "billUnit": "紙幣",
     "coinUnit": "硬貨",
     "floatAriaFmt": "{denom} の釣銭準備金",
-    "actualAriaFmt": "{denom} の実在高"
+    "actualAriaFmt": "{denom} の実在高",
+    "fillExpectedBtn": "理論値で一括入力",
+    "diffPendingFmt": "未入力 {count} 件",
+    "toastTipAppliedFmt": "+{extra} を追加",
+    "decimalKeyAria": "小数点",
+    "legacyDenomTag": "旧"
   },
   "ko": {
     "name": "한국어",
@@ -613,8 +625,6 @@ const messages = {
     "helpPrivacyTitle": "개인정보 및 오프라인.",
     "helpPrivacyBody": "모든 매출과 설정은 이 기기에만 저장되며 업로드되지 않습니다.",
     "prefTitle": "환경설정",
-    "prefHide500Label": "500원권 거스름 제외 (TWD)",
-    "prefHide500Hint": "500권이 부족할 때 100권으로 계산합니다.",
     "prefTipLabel": "깔끔한 거스름 팁 표시",
     "currencyDialogTitle": "통화 및 거스름 권종",
     "presetLabel": "통화",
@@ -679,7 +689,12 @@ const messages = {
     "billUnit": "지폐",
     "coinUnit": "동전",
     "floatAriaFmt": "{denom} 준비금",
-    "actualAriaFmt": "{denom} 실제 수량"
+    "actualAriaFmt": "{denom} 실제 수량",
+    "fillExpectedBtn": "예상 수량 일괄 입력",
+    "diffPendingFmt": "미입력 {count}건",
+    "toastTipAppliedFmt": "+{extra} 추가됨",
+    "decimalKeyAria": "소수점",
+    "legacyDenomTag": "이전"
   },
   "es": {
     "name": "Español",
@@ -749,8 +764,6 @@ const messages = {
     "helpPrivacyTitle": "Privacidad y sin conexión.",
     "helpPrivacyBody": "Todo se guarda solo en este dispositivo. No se sube ningún dato.",
     "prefTitle": "Preferencias",
-    "prefHide500Label": "Sin billetes de 500 (TWD)",
-    "prefHide500Hint": "Devuelve en billetes de 100 cuando falten de 500.",
     "prefTipLabel": "Mostrar consejo de redondeo",
     "currencyDialogTitle": "Moneda y disponibilidad",
     "presetLabel": "Moneda",
@@ -815,7 +828,12 @@ const messages = {
     "billUnit": "Billete",
     "coinUnit": "Moneda",
     "floatAriaFmt": "Fondo inicial de {denom}",
-    "actualAriaFmt": "Cantidad real de {denom}"
+    "actualAriaFmt": "Cantidad real de {denom}",
+    "fillExpectedBtn": "Rellenar esperado",
+    "diffPendingFmt": "Pendiente {count}",
+    "toastTipAppliedFmt": "Añadido +{extra}",
+    "decimalKeyAria": "Punto decimal",
+    "legacyDenomTag": "ant."
   },
   "pt": {
     "name": "Português",
@@ -885,8 +903,6 @@ const messages = {
     "helpPrivacyTitle": "Privacidade e offline.",
     "helpPrivacyBody": "Os dados ficam apenas neste aparelho. Nada é enviado.",
     "prefTitle": "Preferências",
-    "prefHide500Label": "Evitar notas de 500 (TWD)",
-    "prefHide500Hint": "Usa notas de 100 quando faltar 500.",
     "prefTipLabel": "Mostrar dica de troco redondo",
     "currencyDialogTitle": "Moeda e estoque",
     "presetLabel": "Moeda",
@@ -951,7 +967,12 @@ const messages = {
     "billUnit": "Nota",
     "coinUnit": "Moeda",
     "floatAriaFmt": "Fundo inicial de {denom}",
-    "actualAriaFmt": "Contagem real de {denom}"
+    "actualAriaFmt": "Contagem real de {denom}",
+    "fillExpectedBtn": "Preencher esperado",
+    "diffPendingFmt": "Pendente {count}",
+    "toastTipAppliedFmt": "Adicionado +{extra}",
+    "decimalKeyAria": "Ponto decimal",
+    "legacyDenomTag": "ant."
   },
   "fr": {
     "name": "Français",
@@ -1021,8 +1042,6 @@ const messages = {
     "helpPrivacyTitle": "Confidentialité et hors ligne.",
     "helpPrivacyBody": "Toutes les données restent sur cet appareil.",
     "prefTitle": "Préférences",
-    "prefHide500Label": "Éviter les billets de 500 (TWD)",
-    "prefHide500Hint": "Rendre en billets de 100 si les 500 manquent.",
     "prefTipLabel": "Afficher l’astuce d’appoint",
     "currencyDialogTitle": "Devise et fond disponible",
     "presetLabel": "Devise",
@@ -1087,7 +1106,12 @@ const messages = {
     "billUnit": "Billet",
     "coinUnit": "Pièce",
     "floatAriaFmt": "Fond initial pour {denom}",
-    "actualAriaFmt": "Comptage réel pour {denom}"
+    "actualAriaFmt": "Comptage réel pour {denom}",
+    "fillExpectedBtn": "Remplir attendu",
+    "diffPendingFmt": "En attente {count}",
+    "toastTipAppliedFmt": "Ajouté +{extra}",
+    "decimalKeyAria": "Point décimal",
+    "legacyDenomTag": "anc."
   },
   "de": {
     "name": "Deutsch",
@@ -1157,8 +1181,6 @@ const messages = {
     "helpPrivacyTitle": "Datenschutz & offline.",
     "helpPrivacyBody": "Alle Daten bleiben ausschließlich auf diesem Gerät.",
     "prefTitle": "Einstellungen",
-    "prefHide500Label": "Ohne 500er-Schein (TWD)",
-    "prefHide500Hint": "Gibt stattdessen 100er heraus.",
     "prefTipLabel": "Rundungstipp anzeigen",
     "currencyDialogTitle": "Währung & Bestand",
     "presetLabel": "Währung",
@@ -1223,7 +1245,12 @@ const messages = {
     "billUnit": "Schein",
     "coinUnit": "Münze",
     "floatAriaFmt": "Startbestand für {denom}",
-    "actualAriaFmt": "Istbestand für {denom}"
+    "actualAriaFmt": "Istbestand für {denom}",
+    "fillExpectedBtn": "Soll übernehmen",
+    "diffPendingFmt": "Offen {count}",
+    "toastTipAppliedFmt": "+{extra} ergänzt",
+    "decimalKeyAria": "Dezimaltrennzeichen",
+    "legacyDenomTag": "alt"
   },
   "it": {
     "name": "Italiano",
@@ -1293,8 +1320,6 @@ const messages = {
     "helpPrivacyTitle": "Privacy e offline.",
     "helpPrivacyBody": "Tutti i dati restano solo su questo dispositivo.",
     "prefTitle": "Preferenze",
-    "prefHide500Label": "Evita banconote da 500 (TWD)",
-    "prefHide500Hint": "Usa tagli da 100 se mancano le 500.",
     "prefTipLabel": "Mostra suggerimento cifra tonda",
     "currencyDialogTitle": "Valuta e tagli",
     "presetLabel": "Valuta",
@@ -1359,7 +1384,12 @@ const messages = {
     "billUnit": "Banconota",
     "coinUnit": "Moneta",
     "floatAriaFmt": "Fondo iniziale per {denom}",
-    "actualAriaFmt": "Conteggio reale per {denom}"
+    "actualAriaFmt": "Conteggio reale per {denom}",
+    "fillExpectedBtn": "Compila atteso",
+    "diffPendingFmt": "In attesa {count}",
+    "toastTipAppliedFmt": "Aggiunto +{extra}",
+    "decimalKeyAria": "Punto decimale",
+    "legacyDenomTag": "prec."
   },
   "ru": {
     "name": "Русский",
@@ -1429,8 +1459,6 @@ const messages = {
     "helpPrivacyTitle": "Приватность и офлайн.",
     "helpPrivacyBody": "Все данные хранятся только на этом устройстве.",
     "prefTitle": "Настройки",
-    "prefHide500Label": "Без купюр 500 (TWD)",
-    "prefHide500Hint": "Разменять сотнями при нехватке 500.",
     "prefTipLabel": "Подсказка для ровной сдачи",
     "currencyDialogTitle": "Валюта и номиналы",
     "presetLabel": "Валюта",
@@ -1495,7 +1523,12 @@ const messages = {
     "billUnit": "Купюра",
     "coinUnit": "Монета",
     "floatAriaFmt": "Размен для {denom}",
-    "actualAriaFmt": "Факт для {denom}"
+    "actualAriaFmt": "Факт для {denom}",
+    "fillExpectedBtn": "Заполнить по плану",
+    "diffPendingFmt": "Не заполнено: {count}",
+    "toastTipAppliedFmt": "Добавлено +{extra}",
+    "decimalKeyAria": "Десятичная точка",
+    "legacyDenomTag": "стар."
   },
   "tr": {
     "name": "Türkçe",
@@ -1565,8 +1598,6 @@ const messages = {
     "helpPrivacyTitle": "Gizlilik ve çevrimdışı.",
     "helpPrivacyBody": "Tüm kayıtlar yalnızca bu cihazda saklanır.",
     "prefTitle": "Tercihler",
-    "prefHide500Label": "500 banknot verme (TWD)",
-    "prefHide500Hint": "500 yoksa 100’lük banknot kullanır.",
     "prefTipLabel": "Yuvarlama ipucunu göster",
     "currencyDialogTitle": "Para birimi ve stok",
     "presetLabel": "Para birimi",
@@ -1631,7 +1662,12 @@ const messages = {
     "billUnit": "Banknot",
     "coinUnit": "Bozuk",
     "floatAriaFmt": "{denom} açılış sayısı",
-    "actualAriaFmt": "{denom} fiili sayım"
+    "actualAriaFmt": "{denom} fiili sayım",
+    "fillExpectedBtn": "Bekleneni doldur",
+    "diffPendingFmt": "Bekleyen {count}",
+    "toastTipAppliedFmt": "+{extra} eklendi",
+    "decimalKeyAria": "Ondalık nokta",
+    "legacyDenomTag": "eski"
   },
   "ar": {
     "name": "العربية",
@@ -1701,8 +1737,6 @@ const messages = {
     "helpPrivacyTitle": "الخصوصية والعمل دون اتصال.",
     "helpPrivacyBody": "تبقى جميع البيانات على جهازك فقط ولا يتم رفعها.",
     "prefTitle": "التفضيلات",
-    "prefHide500Label": "تجنّب ورقة 500 (TWD)",
-    "prefHide500Hint": "استخدم أوراق 100 عند نفاد 500.",
     "prefTipLabel": "إظهار تلميح التقريب",
     "currencyDialogTitle": "العملة والفئات",
     "presetLabel": "العملة",
@@ -1767,7 +1801,12 @@ const messages = {
     "billUnit": "ورقة",
     "coinUnit": "عملة",
     "floatAriaFmt": "عهدة {denom}",
-    "actualAriaFmt": "العد الفعلي لفئة {denom}"
+    "actualAriaFmt": "العد الفعلي لفئة {denom}",
+    "fillExpectedBtn": "تعبئة المتوقع",
+    "diffPendingFmt": "متبقٍ {count}",
+    "toastTipAppliedFmt": "تمت إضافة +{extra}",
+    "decimalKeyAria": "فاصلة عشرية",
+    "legacyDenomTag": "قديم"
   },
   "hi": {
     "name": "हिन्दी",
@@ -1837,8 +1876,6 @@ const messages = {
     "helpPrivacyTitle": "गोपनीयता और ऑफ़लाइन।",
     "helpPrivacyBody": "सारा डेटा केवल इसी डिवाइस पर रहता है।",
     "prefTitle": "प्राथमिकताएँ",
-    "prefHide500Label": "500 के नोट न दें (TWD)",
-    "prefHide500Hint": "500 न होने पर 100 के नोट उपयोग हों।",
     "prefTipLabel": "गोल वापसी सुझाव दिखाएँ",
     "currencyDialogTitle": "मुद्रा व उपलब्ध नोट",
     "presetLabel": "मुद्रा",
@@ -1903,7 +1940,12 @@ const messages = {
     "billUnit": "नोट",
     "coinUnit": "सिक्का",
     "floatAriaFmt": "{denom} शुरुआती नकद",
-    "actualAriaFmt": "{denom} वास्तविक गिनती"
+    "actualAriaFmt": "{denom} वास्तविक गिनती",
+    "fillExpectedBtn": "अपेक्षित भरें",
+    "diffPendingFmt": "बाकी {count}",
+    "toastTipAppliedFmt": "+{extra} जोड़ा गया",
+    "decimalKeyAria": "दशमलव बिंदु",
+    "legacyDenomTag": "पुराना"
   },
   "bn": {
     "name": "বাংলা",
@@ -1973,8 +2015,6 @@ const messages = {
     "helpPrivacyTitle": "গোপনীয়তা ও অফলাইন।",
     "helpPrivacyBody": "সব তথ্য শুধু এই ডিভাইসেই থাকে।",
     "prefTitle": "পছন্দসমূহ",
-    "prefHide500Label": "500 নোট বাদ (TWD)",
-    "prefHide500Hint": "500 না থাকলে 100 নোট ব্যবহার করে।",
     "prefTipLabel": "রাউন্ড ফেরতের টিপ দেখান",
     "currencyDialogTitle": "মুদ্রা ও নোট",
     "presetLabel": "মুদ্রা",
@@ -2039,7 +2079,12 @@ const messages = {
     "billUnit": "নোট",
     "coinUnit": "কয়েন",
     "floatAriaFmt": "{denom} শুরুর সংখ্যা",
-    "actualAriaFmt": "{denom} প্রকৃত সংখ্যা"
+    "actualAriaFmt": "{denom} প্রকৃত সংখ্যা",
+    "fillExpectedBtn": "প্রত্যাশিত পূরণ করুন",
+    "diffPendingFmt": "বাকি {count}",
+    "toastTipAppliedFmt": "+{extra} যোগ হয়েছে",
+    "decimalKeyAria": "দশমিক বিন্দু",
+    "legacyDenomTag": "পুরনো"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -2109,8 +2154,6 @@ const messages = {
     "helpPrivacyTitle": "Privasi & luring.",
     "helpPrivacyBody": "Semua data hanya disimpan di perangkat ini.",
     "prefTitle": "Preferensi",
-    "prefHide500Label": "Hindari uang 500 (TWD)",
-    "prefHide500Hint": "Pakai pecahan 100 saat 500 habis.",
     "prefTipLabel": "Tampilkan tips kembalian bulat",
     "currencyDialogTitle": "Mata uang & pecahan",
     "presetLabel": "Mata uang",
@@ -2175,7 +2218,12 @@ const messages = {
     "billUnit": "Kertas",
     "coinUnit": "Koin",
     "floatAriaFmt": "Modal awal {denom}",
-    "actualAriaFmt": "Hitung fisik {denom}"
+    "actualAriaFmt": "Hitung fisik {denom}",
+    "fillExpectedBtn": "Isi sesuai perkiraan",
+    "diffPendingFmt": "Belum diisi {count}",
+    "toastTipAppliedFmt": "Ditambahkan +{extra}",
+    "decimalKeyAria": "Tanda desimal",
+    "legacyDenomTag": "lama"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -2245,8 +2293,6 @@ const messages = {
     "helpPrivacyTitle": "Riêng tư & ngoại tuyến.",
     "helpPrivacyBody": "Mọi dữ liệu chỉ lưu trên thiết bị này.",
     "prefTitle": "Tùy chọn",
-    "prefHide500Label": "Không thối tờ 500 (TWD)",
-    "prefHide500Hint": "Dùng tờ 100 khi hết tờ 500.",
     "prefTipLabel": "Hiện mẹo thối chẵn",
     "currencyDialogTitle": "Tiền tệ & mệnh giá",
     "presetLabel": "Tiền tệ",
@@ -2311,7 +2357,12 @@ const messages = {
     "billUnit": "Tiền giấy",
     "coinUnit": "Tiền xu",
     "floatAriaFmt": "Tiền đầu ca {denom}",
-    "actualAriaFmt": "Thực đếm {denom}"
+    "actualAriaFmt": "Thực đếm {denom}",
+    "fillExpectedBtn": "Điền theo dự kiến",
+    "diffPendingFmt": "Chưa kiểm {count}",
+    "toastTipAppliedFmt": "Đã thêm +{extra}",
+    "decimalKeyAria": "Dấu thập phân",
+    "legacyDenomTag": "cũ"
   },
   "th": {
     "name": "ไทย",
@@ -2381,8 +2432,6 @@ const messages = {
     "helpPrivacyTitle": "ความเป็นส่วนตัวและออฟไลน์",
     "helpPrivacyBody": "ข้อมูลทั้งหมดเก็บไว้ในเครื่องนี้เท่านั้น",
     "prefTitle": "การตั้งค่า",
-    "prefHide500Label": "งดทอนแบงก์ 500 (TWD)",
-    "prefHide500Hint": "ใช้แบงก์ 100 แทนเมื่อแบงก์ 500 หมด",
     "prefTipLabel": "แสดงเคล็ดลับทอนกลม",
     "currencyDialogTitle": "สกุลเงินและชนิดเงิน",
     "presetLabel": "สกุลเงิน",
@@ -2447,10 +2496,14 @@ const messages = {
     "billUnit": "ธนบัตร",
     "coinUnit": "เหรียญ",
     "floatAriaFmt": "เงินตั้งต้น {denom}",
-    "actualAriaFmt": "นับจริง {denom}"
+    "actualAriaFmt": "นับจริง {denom}",
+    "fillExpectedBtn": "กรอกตามยอดควรมี",
+    "diffPendingFmt": "รอตรวจนับ {count}",
+    "toastTipAppliedFmt": "เพิ่ม +{extra} แล้ว",
+    "decimalKeyAria": "จุดทศนิยม",
+    "legacyDenomTag": "เดิม"
   }
 };
-
 function matchLanguage(tag) {
   if (!tag) return;
   const [base, ...parts] = tag.toLowerCase().replaceAll('_', '-').split('-');

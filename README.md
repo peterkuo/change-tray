@@ -4,7 +4,7 @@ An offline Japanese dark-leather cash tray for market stalls, pop-ups, and schoo
 
 - **Live site**: https://peterkuo.github.io/change-tray/
 - **Public directory**: https://peterkuo.github.io/webApps/
-- **Status**: `v001 · Beta`
+- **Status**: `v002 · Beta`
 
 ## Features
 

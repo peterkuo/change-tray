@@ -5,7 +5,7 @@
   const LANG_KEY = 'change-tray.language';
   const STATE_KEY = 'change-tray.state';
   const SCHEMA_VERSION = 1;
-  const MAX_DUE_DIGITS = 8;
+  const MAX_WHOLE_DIGITS = 8;
 
   const languageSelect = el('language');
   const helpDialog = el('helpDialog');
@@ -59,7 +59,7 @@
         }
       }
       base.showTip = parsed.showTip !== false;
-      base.dueDigits = typeof parsed.dueDigits === 'string' && /^\d{0,8}$/.test(parsed.dueDigits)
+      base.dueDigits = typeof parsed.dueDigits === 'string' && /^\d{0,8}(?:\.\d{0,2})?$/.test(parsed.dueDigits)
         ? parsed.dueDigits : '';
       if (parsed.paidCounts && typeof parsed.paidCounts === 'object') {
         for (const [k, v] of Object.entries(parsed.paidCounts)) {
@@ -128,10 +128,8 @@
     return state.ledgers[code];
   }
 
-  function dueMinorOf() {
-    if (!state.dueDigits) return 0;
-    const n = Number(state.dueDigits);
-    return Number.isSafeInteger(n) && n >= 0 ? n : 0;
+  function dueMinorOf(currency = activeCurrency()) {
+    return parseDueInputMinor(state.dueDigits, currency.decimals);
   }
 
   function paidMinorOf(currency = activeCurrency()) {
@@ -160,8 +158,16 @@
     if (!node) return;
     node.textContent = text;
     node.hidden = false;
+    if (typeof node.showPopover === 'function') {
+      try { node.showPopover(); } catch {}
+    }
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { node.hidden = true; }, 1900);
+    toastTimer = setTimeout(() => {
+      if (typeof node.hidePopover === 'function') {
+        try { node.hidePopover(); } catch {}
+      }
+      node.hidden = true;
+    }, 1900);
   }
 
   function fmt(templateStr, fallback, vars) {
@@ -210,9 +216,16 @@
     }
     billsRow.hidden = billsRow.children.length === 0;
     coinsRow.hidden = coinsRow.children.length === 0;
+    billsRow.classList.toggle('is-scroll', billsRow.children.length > 4);
+    coinsRow.classList.toggle('is-scroll', coinsRow.children.length > 4);
+
+    const hasDec = cur.decimals === 2;
+    el('keypad').classList.toggle('has-decimal', hasDec);
+    el('keyDotBtn').hidden = !hasDec;
   }
 
   function renderReceivedChips(cur) {
+    const strip = el('receivedStrip');
     const container = el('receivedChips');
     container.replaceChildren();
     const sorted = [...cur.denoms].sort((a, b) => b.value - a.value);
@@ -240,12 +253,7 @@
       });
       container.append(chip);
     }
-    if (!any) {
-      const empty = document.createElement('span');
-      empty.className = 'strip-label';
-      empty.textContent = '—';
-      container.append(empty);
-    }
+    strip.hidden = !any;
   }
 
   function renderTrayWell(cur, due, paid, disabled) {
@@ -392,23 +400,25 @@
   function renderOrder() {
     const cur = activeCurrency();
     const disabled = disabledSet();
-    const due = dueMinorOf();
+    const due = dueMinorOf(cur);
     const paid = paidMinorOf(cur);
 
-    el('dueValue').textContent = formatMoney(due, cur);
+    el('dueValue').textContent = formatDueInputDisplay(state.dueDigits, cur);
     el('paidValue').textContent = formatMoney(paid, cur);
     renderReceivedChips(cur);
     renderTrayWell(cur, due, paid, disabled);
 
     el('undoBtn').disabled = undoStack.length === 0;
-    el('clearOrderBtn').disabled = due === 0 && paid === 0;
+    el('clearOrderBtn').disabled = !state.dueDigits && paid === 0;
     el('exactPayBtn').disabled = due === 0;
     el('completeBtn').disabled = !(due > 0 && paid >= due);
     renderTopBadges();
   }
 
-  // Keypad handling
+  // Keypad handling (supports natural decimal entry for 2-decimal currencies)
   function handleKey(key) {
+    const cur = activeCurrency();
+    const hasDec = cur.decimals === 2;
     if (key === 'clear') {
       if (!state.dueDigits) return;
       pushUndo();
@@ -417,14 +427,52 @@
       if (!state.dueDigits) return;
       pushUndo();
       state.dueDigits = state.dueDigits.slice(0, -1);
-    } else if (/^\d$/.test(key)) {
-      if (state.dueDigits.length >= MAX_DUE_DIGITS) return;
-      if (state.dueDigits === '' && key === '0') return;
+    } else if (key === '.') {
+      if (!hasDec || state.dueDigits.includes('.')) return;
       pushUndo();
-      state.dueDigits += key;
+      state.dueDigits = state.dueDigits ? state.dueDigits + '.' : '0.';
+    } else if (/^\d$/.test(key)) {
+      if (hasDec && state.dueDigits.includes('.')) {
+        const [, frac = ''] = state.dueDigits.split('.');
+        if (frac.length >= 2) return;
+        pushUndo();
+        state.dueDigits += key;
+      } else {
+        if (state.dueDigits.length >= MAX_WHOLE_DIGITS) return;
+        if (state.dueDigits === '' && key === '0') {
+          if (!hasDec) return;
+          pushUndo();
+          state.dueDigits = '0';
+        } else if (state.dueDigits === '0') {
+          if (key === '0') return;
+          pushUndo();
+          state.dueDigits = key;
+        } else {
+          pushUndo();
+          state.dueDigits += key;
+        }
+      }
     }
     saveState();
     renderOrder();
+  }
+
+  function applyRoundUpTip() {
+    const cur = activeCurrency();
+    const disabled = disabledSet();
+    const due = dueMinorOf(cur);
+    const paid = paidMinorOf(cur);
+    const suggestion = suggestRoundUpTip(due, paid, cur, disabled);
+    if (!suggestion) return;
+    const extraBreakdown = calculateChange(suggestion.askExtra, cur, disabled);
+    if (extraBreakdown.remainder !== 0) return;
+    pushUndo();
+    for (const [k, count] of Object.entries(extraBreakdown.counts)) {
+      state.paidCounts[k] = (state.paidCounts[k] || 0) + count;
+    }
+    saveState();
+    renderOrder();
+    showToast(t('toastTipAppliedFmt', { extra: formatMoney(suggestion.askExtra, cur) }));
   }
 
   function applyExactPayment() {
@@ -523,6 +571,12 @@
       const tr = document.createElement('tr');
       const tdDenom = document.createElement('td');
       tdDenom.textContent = row.denom.label;
+      if (row.legacy) {
+        const tag = document.createElement('span');
+        tag.className = 'legacy-tag';
+        tag.textContent = t('legacyDenomTag');
+        tdDenom.append(tag);
+      }
 
       const tdFloat = document.createElement('td');
       const floatInput = document.createElement('input');
@@ -534,12 +588,15 @@
       floatInput.className = 'recon-input';
       floatInput.value = String(row.float);
       floatInput.setAttribute('aria-label', t('floatAriaFmt', { denom: row.denom.label }));
-      floatInput.addEventListener('change', () => {
+      floatInput.addEventListener('input', () => {
         const val = Math.max(0, Math.min(99999, Math.trunc(Number(floatInput.value) || 0)));
-        floatInput.value = String(val);
         ledger.floatCounts[String(row.denom.value)] = val;
         saveState();
         renderLedgerTotalsOnly();
+      });
+      floatInput.addEventListener('blur', () => {
+        const val = Math.max(0, Math.min(99999, Math.trunc(Number(floatInput.value) || 0)));
+        floatInput.value = String(val);
       });
       tdFloat.append(floatInput);
 
@@ -575,8 +632,13 @@
 
       const tdDiff = document.createElement('td');
       tdDiff.dataset.diffFor = String(row.denom.value);
-      tdDiff.className = row.diff === 0 ? 'diff-ok' : 'diff-bad';
-      tdDiff.textContent = row.diff === 0 ? '0' : (row.diff > 0 ? '+' + row.diff : '−' + Math.abs(row.diff));
+      if (!row.hasActual) {
+        tdDiff.className = 'diff-pending';
+        tdDiff.textContent = '—';
+      } else {
+        tdDiff.className = row.diff === 0 ? 'diff-ok' : 'diff-bad';
+        tdDiff.textContent = row.diff === 0 ? '0' : (row.diff > 0 ? '+' + row.diff : '−' + Math.abs(row.diff));
+      }
 
       tr.append(tdDenom, tdFloat, tdIn, tdOut, tdExp, tdActual, tdDiff);
       tbody.append(tr);
@@ -622,16 +684,25 @@
       if (expCell) expCell.textContent = String(row.expected);
       const diffCell = el('reconBody').querySelector(`[data-diff-for="${row.denom.value}"]`);
       if (diffCell) {
-        diffCell.className = row.diff === 0 ? 'diff-ok' : 'diff-bad';
-        diffCell.textContent = row.diff === 0 ? '0' : (row.diff > 0 ? '+' + row.diff : '−' + Math.abs(row.diff));
+        if (!row.hasActual) {
+          diffCell.className = 'diff-pending';
+          diffCell.textContent = '—';
+        } else {
+          diffCell.className = row.diff === 0 ? 'diff-ok' : 'diff-bad';
+          diffCell.textContent = row.diff === 0 ? '0' : (row.diff > 0 ? '+' + row.diff : '−' + Math.abs(row.diff));
+        }
       }
-      const actInput = el('reconBody').querySelector(`[data-expected-for="${row.denom.value}"]`)?.nextElementSibling?.querySelector('input');
+      const actInput = expCell?.nextElementSibling?.querySelector('input');
       if (actInput) actInput.placeholder = String(row.expected);
     }
     el('totalExpectedVal').textContent = formatMoney(summary.totalExpectedMinor, cur);
-    el('totalActualVal').textContent = formatMoney(summary.totalActualMinor, cur);
+    el('totalActualVal').textContent = summary.countedRowCount > 0
+      ? formatMoney(summary.totalActualMinor, cur) : '—';
     const diffNode = el('totalDiffVal');
-    if (summary.totalDiffMinor === 0) {
+    if (!summary.allCounted) {
+      diffNode.textContent = t('diffPendingFmt', { count: summary.uncountedRowCount });
+      diffNode.className = 'diff-pending';
+    } else if (summary.totalDiffMinor === 0) {
       diffNode.textContent = t('diffBalanced');
       diffNode.className = 'diff-ok';
     } else {
@@ -639,6 +710,7 @@
       diffNode.textContent = sign + formatMoney(summary.totalDiffMinor, cur);
       diffNode.className = 'diff-bad';
     }
+    el('fillExpectedBtn').disabled = summary.allCounted;
   }
 
   function resetClearConfirm() {
@@ -652,6 +724,11 @@
     const ledger = ensureLedger();
     const summary = computeLedgerSummary(ledger.sales, ledger.floatCounts, ledger.actualCounts, cur);
     const now = new Date().toLocaleString(currentLang());
+    const diffSummary = !summary.allCounted
+      ? t('diffPendingFmt', { count: summary.uncountedRowCount })
+      : (summary.totalDiffMinor === 0
+        ? t('diffBalanced')
+        : (summary.totalDiffMinor > 0 ? '+' : '') + formatMoney(summary.totalDiffMinor, cur));
     const lines = [
       t('reportTitle') + ` (${cur.code})`,
       `${t('reportDate')}: ${now}`,
@@ -659,12 +736,13 @@
       `${t('reportRevenue')}: ${formatMoney(summary.totalSalesMinor, cur)}`,
       `${t('reportFloat')}: ${formatMoney(summary.totalFloatMinor, cur)}`,
       `${t('reportExpected')}: ${formatMoney(summary.totalExpectedMinor, cur)}`,
-      `${t('reportActual')}: ${formatMoney(summary.totalActualMinor, cur)}`,
-      `${t('reportDiff')}: ${summary.totalDiffMinor === 0 ? t('diffBalanced') : (summary.totalDiffMinor > 0 ? '+' : '') + formatMoney(summary.totalDiffMinor, cur)}`,
+      `${t('reportActual')}: ${summary.countedRowCount > 0 ? formatMoney(summary.totalActualMinor, cur) : '—'}`,
+      `${t('reportDiff')}: ${diffSummary}`,
       '---'
     ];
     for (const r of summary.rows) {
-      lines.push(`${r.denom.label}: ${t('colFloat')} ${r.float} | +${r.inflow} | −${r.outflow} | ${t('colExpected')} ${r.expected} | ${t('colActual')} ${r.actual}`);
+      const actText = r.hasActual ? String(r.actual) : '—';
+      lines.push(`${r.denom.label}: ${t('colFloat')} ${r.float} | +${r.inflow} | −${r.outflow} | ${t('colExpected')} ${r.expected} | ${t('colActual')} ${actText}`);
     }
     return lines.join('\n');
   }
@@ -752,8 +830,6 @@
   }
 
   function syncPrefCheckboxes() {
-    const twdDisabled = new Set(state.disabledByCurrency.TWD || []);
-    el('prefHide500').checked = twdDisabled.has(500);
     el('prefShowTip').checked = state.showTip;
   }
 
@@ -780,6 +856,7 @@
     el('ledgerClose').setAttribute('aria-label', dict.close);
     el('currencyClose').setAttribute('aria-label', dict.close);
     el('keyBackBtn').setAttribute('aria-label', dict.backspaceKey);
+    el('keyDotBtn').setAttribute('aria-label', dict.decimalKeyAria);
     for (const node of document.querySelectorAll('[data-text]')) {
       const k = node.dataset.text;
       if (Object.hasOwn(dict, k)) node.textContent = dict[k];
@@ -835,16 +912,6 @@
     await copyTextSafe(shareUrl, t('shareCopied'), t('shareFailed'));
   };
 
-  el('prefHide500').onchange = () => {
-    const next = new Set(state.disabledByCurrency.TWD || []);
-    if (el('prefHide500').checked) next.add(500);
-    else next.delete(500);
-    state.disabledByCurrency.TWD = [...next];
-    saveState();
-    renderDenomBoard();
-    renderOrder();
-    if (currencyDialog.open) renderCurrencyDialog();
-  };
   el('prefShowTip').onchange = () => {
     state.showTip = el('prefShowTip').checked;
     saveState();
@@ -856,6 +923,11 @@
     btn.addEventListener('click', () => handleKey(btn.dataset.key));
   }
 
+  el('roundUpTip').onclick = applyRoundUpTip;
+  el('disabledNotice').onclick = () => {
+    renderCurrencyDialog();
+    currencyDialog.showModal();
+  };
   el('exactPayBtn').onclick = applyExactPayment;
   el('undoBtn').onclick = undoLast;
   el('completeBtn').onclick = completeSale;
@@ -917,6 +989,18 @@
   };
   el('tabClosing').onclick = () => setLedgerTab('closing');
   el('tabHistory').onclick = () => setLedgerTab('history');
+  el('fillExpectedBtn').onclick = () => {
+    const cur = activeCurrency();
+    const ledger = ensureLedger();
+    const summary = computeLedgerSummary(ledger.sales, ledger.floatCounts, ledger.actualCounts, cur);
+    for (const row of summary.rows) {
+      if (!row.hasActual) {
+        ledger.actualCounts[String(row.denom.value)] = Math.max(0, row.expected);
+      }
+    }
+    saveState();
+    renderLedger();
+  };
   el('copyReportBtn').onclick = () => copyTextSafe(buildClosingReportText(), t('reportCopied'), t('shareFailed'));
   el('undoLastSaleBtn').onclick = () => {
     const ledger = ensureLedger();
@@ -987,6 +1071,9 @@
     if (/^\d$/.test(event.key)) {
       event.preventDefault();
       handleKey(event.key);
+    } else if (event.key === '.') {
+      event.preventDefault();
+      handleKey('.');
     } else if (event.key === 'Backspace') {
       event.preventDefault();
       handleKey('back');
@@ -997,6 +1084,8 @@
       if (dueMinorOf() > 0 && paidMinorOf() >= dueMinorOf()) {
         event.preventDefault();
         completeSale();
+      } else if (event.target?.closest?.('#keypad, #clearOrderBtn')) {
+        event.preventDefault();
       }
     } else if (event.key.toLowerCase() === 'z') {
       event.preventDefault();
