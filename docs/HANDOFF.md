@@ -54,3 +54,5 @@ node tools/preview.mjs
 ## 已知限制與下一步
 - 目前為 `v001 · Beta` 試作版，本機 Git（`main`）已完成提交且工作區乾淨；待 `gh-throttle` 冷卻於 `2026-12-25 17:08:29+08:00` 結束後執行建倉、推送、啟用 Pages、線上煙霧驗收、投遞 `webApps` 佇列與更新收尾狀態為 `done`。
 - 日後轉正式版前須依規範通過 5 角色黑盒假人驗貨（Persona QA），再移除 `· Beta` 標記。
+
+- 2026-12-27 (v003): 依 R105/R154 補齊 `[hidden] { display: none !important; }` / `#toast:not(:popover-open):not(.show)` 防護，`stability-lint` 0 錯誤與 `stability-smoke` 8/8 通過。
