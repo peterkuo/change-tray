@@ -90,11 +90,63 @@
   let clearConfirmArmed = false;
   let ledgerTab = 'closing';
 
-  function saveState() {
+  let pendingWrites = 0;
+  let completing = false;
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const emptyLedger = () => ({ sales: [], floatCounts: {}, actualCounts: {} });
+
+  function refreshLedger() {
+    if (pendingWrites) return;
+    const latest = loadState().ledgers;
+    latest[state.currencyCode] ||= emptyLedger();
+    if (same(state.ledgers, latest)) return;
+    state.ledgers = latest;
+    renderTopBadges();
+    if (ledgerDialog.open) renderLedger();
+  }
+
+  window.addEventListener('storage', event => {
+    if (event.key === STATE_KEY || event.key === null) refreshLedger();
+  });
+
+  // Draft and preference updates must never write back an old sales list.
+  // Apply each sale, reversal or count only to the current currency in storage.
+  async function saveState(change = null, closeOrder = false) {
+    const { ledgers, ...fields } = state;
+    const draft = structuredClone(fields);
+    const code = draft.currencyCode;
+    if (closeOrder) {
+      draft.dueDigits = '';
+      draft.paidCounts = {};
+    }
+    pendingWrites++;
+    const write = async () => {
+      const latest = loadState();
+      if (change) {
+        const ledger = latest.ledgers[code] ||= emptyLedger();
+        if (change(ledger) === false) {
+          showToast(t('ledgerConflict'));
+          return false;
+        }
+      }
+      try {
+        localStorage.setItem(STATE_KEY, JSON.stringify({ ...draft, ledgers: latest.ledgers }));
+      } catch {
+        showToast(t('saveFailed'));
+        return false;
+      }
+      if (change) await new Promise(resolve => setTimeout(resolve, 25));
+      return true;
+    };
     try {
-      state.schemaVersion = SCHEMA_VERSION;
-      localStorage.setItem(STATE_KEY, JSON.stringify(state));
-    } catch {}
+      return navigator.locks ? await navigator.locks.request(STATE_KEY, write) : await write();
+    } catch {
+      showToast(t('saveFailed'));
+      return false;
+    } finally {
+      pendingWrites--;
+      refreshLedger();
+    }
   }
 
   function currentLang() {
@@ -494,7 +546,8 @@
     renderOrder();
   }
 
-  function completeSale() {
+  async function completeSale() {
+    if (completing) return;
     const cur = activeCurrency();
     const due = dueMinorOf();
     const paid = paidMinorOf(cur);
@@ -503,22 +556,30 @@
 
     const changeMinor = paid - due;
     const breakdown = calculateChange(changeMinor, cur, disabledSet());
-    const ledger = ensureLedger();
-    ledger.sales.push({
-      id: Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6),
+    const sale = {
+      id: crypto.getRandomValues(new Uint32Array(4)).join('-'),
       at: new Date().toISOString(),
       dueMinor: due,
       paidMinor: paid,
       changeMinor,
       paidCounts: { ...state.paidCounts },
       changeCounts: { ...breakdown.counts }
-    });
-    if (ledger.sales.length > 500) ledger.sales.shift();
-
-    state.dueDigits = '';
-    state.paidCounts = {};
-    undoStack = [];
-    saveState();
+    };
+    completing = true;
+    const code = state.currencyCode;
+    const digits = state.dueDigits;
+    const ok = await saveState(ledger => {
+      if (ledger.sales.some(row => row.id === sale.id)) return false;
+      ledger.sales.push(sale);
+      if (ledger.sales.length > 500) ledger.sales.shift();
+    }, true);
+    completing = false;
+    if (!ok) return;
+    if (state.currencyCode === code && state.dueDigits === digits && same(state.paidCounts, sale.paidCounts)) {
+      state.dueDigits = '';
+      state.paidCounts = {};
+      undoStack = [];
+    }
     renderOrder();
     showToast(t('toastCompletedFmt', {
       due: formatMoney(due, cur),
@@ -591,7 +652,7 @@
       floatInput.addEventListener('input', () => {
         const val = Math.max(0, Math.min(99999, Math.trunc(Number(floatInput.value) || 0)));
         ledger.floatCounts[String(row.denom.value)] = val;
-        saveState();
+        saveState(latest => { latest.floatCounts[String(row.denom.value)] = val; });
         renderLedgerTotalsOnly();
       });
       floatInput.addEventListener('blur', () => {
@@ -625,7 +686,11 @@
         const k = String(row.denom.value);
         if (actInput.value.trim() === '') delete ledger.actualCounts[k];
         else ledger.actualCounts[k] = Math.max(0, Math.min(99999, Math.trunc(Number(actInput.value) || 0)));
-        saveState();
+        const value = ledger.actualCounts[k];
+        saveState(latest => {
+          if (value === undefined) delete latest.actualCounts[k];
+          else latest.actualCounts[k] = value;
+        });
         renderLedgerTotalsOnly();
       });
       tdActual.append(actInput);
@@ -992,34 +1057,48 @@
   el('fillExpectedBtn').onclick = () => {
     const cur = activeCurrency();
     const ledger = ensureLedger();
+    const before = structuredClone(ledger);
     const summary = computeLedgerSummary(ledger.sales, ledger.floatCounts, ledger.actualCounts, cur);
     for (const row of summary.rows) {
       if (!row.hasActual) {
         ledger.actualCounts[String(row.denom.value)] = Math.max(0, row.expected);
       }
     }
-    saveState();
+    const counts = { ...ledger.actualCounts };
+    saveState(latest => {
+      if (!same(latest, before)) return false;
+      latest.actualCounts = counts;
+    });
     renderLedger();
   };
   el('copyReportBtn').onclick = () => copyTextSafe(buildClosingReportText(), t('reportCopied'), t('shareFailed'));
-  el('undoLastSaleBtn').onclick = () => {
+  el('undoLastSaleBtn').onclick = async () => {
     const ledger = ensureLedger();
     if (!ledger.sales.length) return;
-    ledger.sales.pop();
-    saveState();
+    const last = ledger.sales.at(-1);
+    if (!await saveState(latest => {
+      if (!same(latest.sales.at(-1), last)) return false;
+      latest.sales.pop();
+    })) return;
     renderLedger();
     renderTopBadges();
     showToast(t('toastUndone'));
   };
-  el('clearSessionBtn').onclick = () => {
+  let clearTarget;
+  el('clearSessionBtn').onclick = async () => {
     if (!clearConfirmArmed) {
+      clearTarget = structuredClone(ensureLedger());
       clearConfirmArmed = true;
       el('clearSessionBtn').textContent = t('clearSessionConfirm');
       el('cancelClearSessionBtn').hidden = false;
       return;
     }
-    state.ledgers[state.currencyCode] = { sales: [], floatCounts: {}, actualCounts: {} };
-    saveState();
+    const target = clearTarget;
+    resetClearConfirm();
+    if (!await saveState(latest => {
+      if (!same(latest, target)) return false;
+      Object.assign(latest, emptyLedger());
+    })) return;
     renderLedger();
     renderTopBadges();
     showToast(t('toastCleared'));
@@ -1094,4 +1173,5 @@
   });
 
   translate();
+  if (!navigator.locks) showToast(t('singleTab'));
 })();

@@ -1495,7 +1495,7 @@ SOFTWARE.</pre></details>
     </footer>
   </dialog>
 <script>
-const RELEASE = 'v003';
+const RELEASE = 'v004';
 </script>
 <script>
 'use strict';
@@ -1625,6 +1625,9 @@ const messages = {
     "toastCompletedFmt": "Logged · Due {due}, Change {change}",
     "toastUndone": "Undone",
     "toastCleared": "Session cleared",
+    "ledgerConflict": "Sales changed. Check the latest session and retry.",
+    "saveFailed": "Not saved. Check browser storage and retry.",
+    "singleTab": "This browser cannot coordinate sales. Use only one tab.",
     "toastNoSale": "Enter a total first",
     "toastNeedMore": "Payment is short",
     "errorBannerText": "Something went wrong. Your saved tally is protected.",
@@ -1764,6 +1767,9 @@ const messages = {
     "toastCompletedFmt": "已累計 · 應收 {due}，找零 {change}",
     "toastUndone": "已復原",
     "toastCleared": "已清除本場紀錄",
+    "ledgerConflict": "盤點內容已變動，請核對最新紀錄再試。",
+    "saveFailed": "未儲存，請檢查瀏覽器儲存空間再試。",
+    "singleTab": "瀏覽器不支援多頁協調，請只使用一個分頁。",
     "toastNoSale": "請先輸入應收金額",
     "toastNeedMore": "實收金額不足",
     "errorBannerText": "發生非預期錯誤，已保護您本機的盤點資料。",
@@ -1903,6 +1909,9 @@ const messages = {
     "toastCompletedFmt": "已累计 · 应收 {due}，找零 {change}",
     "toastUndone": "已撤销",
     "toastCleared": "已清除本场记录",
+    "ledgerConflict": "记录已变更，请核对后重试。",
+    "saveFailed": "未保存，请检查浏览器存储空间。",
+    "singleTab": "浏览器无法协调多个标签页，请只用一个。",
     "toastNoSale": "请先输入应收金额",
     "toastNeedMore": "实收金额不足",
     "errorBannerText": "发生意外错误，已保护您本机的盘点数据。",
@@ -2042,6 +2051,9 @@ const messages = {
     "toastCompletedFmt": "記録 · 会計 {due}／釣 {change}",
     "toastUndone": "元に戻しました",
     "toastCleared": "記録を消去しました",
+    "ledgerConflict": "記録が変更されました。確認して再試行してください。",
+    "saveFailed": "保存できません。ブラウザーの空き容量を確認してください。",
+    "singleTab": "タブ間の同期はできません。タブを1つだけ使用してください。",
     "toastNoSale": "先に金額を入力してください",
     "toastNeedMore": "預かり金が不足しています",
     "errorBannerText": "問題が発生しましたが、保存データは保護されています。",
@@ -2181,6 +2193,9 @@ const messages = {
     "toastCompletedFmt": "기록됨 · 결제 {due}, 거스름 {change}",
     "toastUndone": "되돌렸습니다",
     "toastCleared": "기록을 지웠습니다",
+    "ledgerConflict": "기록이 변경되었습니다. 확인 후 다시 시도하세요.",
+    "saveFailed": "저장하지 못했습니다. 브라우저 저장 공간을 확인하세요.",
+    "singleTab": "탭 간 동기화가 지원되지 않습니다. 탭 하나만 사용하세요.",
     "toastNoSale": "먼저 금액을 입력하세요",
     "toastNeedMore": "받은 금액이 부족합니다",
     "errorBannerText": "문제가 발생했지만 저장된 정산 데이터는 안전합니다.",
@@ -2320,6 +2335,9 @@ const messages = {
     "toastCompletedFmt": "Guardado · Total {due}, Cambio {change}",
     "toastUndone": "Deshecho",
     "toastCleared": "Sesión borrada",
+    "ledgerConflict": "Los datos cambiaron. Revísalos e inténtalo de nuevo.",
+    "saveFailed": "No se guardó. Revisa el almacenamiento del navegador.",
+    "singleTab": "Sin sincronización entre pestañas. Usa una sola.",
     "toastNoSale": "Introduce el total primero",
     "toastNeedMore": "Falta dinero",
     "errorBannerText": "Ocurrió un error. Tus datos guardados están protegidos.",
@@ -2459,6 +2477,9 @@ const messages = {
     "toastCompletedFmt": "Registrado · Total {due}, Troco {change}",
     "toastUndone": "Desfeito",
     "toastCleared": "Sessão limpa",
+    "ledgerConflict": "Os dados mudaram. Confira e tente novamente.",
+    "saveFailed": "Não foi salvo. Verifique o armazenamento do navegador.",
+    "singleTab": "Sem sincronização entre abas. Use apenas uma.",
     "toastNoSale": "Digite o total primeiro",
     "toastNeedMore": "Valor insuficiente",
     "errorBannerText": "Algo deu errado. Seus dados estão protegidos.",
@@ -2598,6 +2619,9 @@ const messages = {
     "toastCompletedFmt": "Enregistré · Total {due}, Rendu {change}",
     "toastUndone": "Annulé",
     "toastCleared": "Session effacée",
+    "ledgerConflict": "Les données ont changé. Vérifiez et réessayez.",
+    "saveFailed": "Échec de l’enregistrement. Vérifiez le stockage du navigateur.",
+    "singleTab": "Synchronisation indisponible. Utilisez un seul onglet.",
     "toastNoSale": "Saisissez le total",
     "toastNeedMore": "Montant insuffisant",
     "errorBannerText": "Une erreur est survenue. Vos données sont protégées.",
@@ -2737,6 +2761,9 @@ const messages = {
     "toastCompletedFmt": "Verbucht · {due}, Rückgeld {change}",
     "toastUndone": "Rückgängig",
     "toastCleared": "Geleert",
+    "ledgerConflict": "Daten geändert. Bitte prüfen und erneut versuchen.",
+    "saveFailed": "Nicht gespeichert. Browserspeicher prüfen.",
+    "singleTab": "Keine Synchronisierung. Nur einen Tab verwenden.",
     "toastNoSale": "Erst Betrag eingeben",
     "toastNeedMore": "Betrag zu gering",
     "errorBannerText": "Ein Fehler ist aufgetreten. Daten bleiben geschützt.",
@@ -2876,6 +2903,9 @@ const messages = {
     "toastCompletedFmt": "Salvato · {due}, Resto {change}",
     "toastUndone": "Annullato",
     "toastCleared": "Sessione pulita",
+    "ledgerConflict": "Dati modificati. Controlla e riprova.",
+    "saveFailed": "Salvataggio non riuscito. Controlla lo spazio nel browser.",
+    "singleTab": "Sincronizzazione non disponibile. Usa una sola scheda.",
     "toastNoSale": "Inserisci il totale",
     "toastNeedMore": "Importo insufficiente",
     "errorBannerText": "Si è verificato un errore. I dati sono al sicuro.",
@@ -3015,6 +3045,9 @@ const messages = {
     "toastCompletedFmt": "Записано · {due}, сдача {change}",
     "toastUndone": "Отменено",
     "toastCleared": "Смена очищена",
+    "ledgerConflict": "Записи изменились. Проверьте и повторите попытку.",
+    "saveFailed": "Не сохранено. Проверьте хранилище браузера.",
+    "singleTab": "Нет синхронизации. Используйте одну вкладку.",
     "toastNoSale": "Сначала введите сумму",
     "toastNeedMore": "Недостаточно средств",
     "errorBannerText": "Произошла ошибка. Данные защищены.",
@@ -3154,6 +3187,9 @@ const messages = {
     "toastCompletedFmt": "Kaydedildi · {due}, üstü {change}",
     "toastUndone": "Geri alındı",
     "toastCleared": "Temizlendi",
+    "ledgerConflict": "Kayıtlar değişti. Kontrol edip tekrar deneyin.",
+    "saveFailed": "Kaydedilemedi. Tarayıcı depolama alanını kontrol edin.",
+    "singleTab": "Eşitleme yok. Tek sekme kullanın.",
     "toastNoSale": "Önce tutar girin",
     "toastNeedMore": "Tutar yetersiz",
     "errorBannerText": "Bir hata oluştu. Verileriniz korundu.",
@@ -3293,6 +3329,9 @@ const messages = {
     "toastCompletedFmt": "تم التسجيل · {due}، الباقي {change}",
     "toastUndone": "تم التراجع",
     "toastCleared": "تم المسح",
+    "ledgerConflict": "تغيّرت السجلات. راجعها وحاول مجددًا.",
+    "saveFailed": "تعذّر الحفظ. تحقق من مساحة تخزين المتصفح.",
+    "singleTab": "المزامنة غير متاحة. استخدم علامة تبويب واحدة.",
     "toastNoSale": "أدخل المبلغ أولًا",
     "toastNeedMore": "المبلغ غير كافٍ",
     "errorBannerText": "حدث خطأ. بياناتك المحفوظة آمنة.",
@@ -3432,6 +3471,9 @@ const messages = {
     "toastCompletedFmt": "दर्ज · {due}, वापसी {change}",
     "toastUndone": "पूर्ववत किया",
     "toastCleared": "सत्र साफ़",
+    "ledgerConflict": "रिकॉर्ड बदल गए हैं। जाँचकर फिर से कोशिश करें।",
+    "saveFailed": "सहेजा नहीं गया। ब्राउज़र का स्टोरेज जाँचें।",
+    "singleTab": "सिंक उपलब्ध नहीं है। केवल एक टैब इस्तेमाल करें।",
     "toastNoSale": "पहले रकम लिखें",
     "toastNeedMore": "रकम कम है",
     "errorBannerText": "कुछ गलत हुआ। आपका डेटा सुरक्षित है।",
@@ -3571,6 +3613,9 @@ const messages = {
     "toastCompletedFmt": "সংরক্ষিত · {due}, ফেরত {change}",
     "toastUndone": "বাতিল হয়েছে",
     "toastCleared": "মুছে ফেলা হয়েছে",
+    "ledgerConflict": "রেকর্ড বদলেছে। যাচাই করে আবার চেষ্টা করুন।",
+    "saveFailed": "সংরক্ষণ করা যায়নি। ব্রাউজারের স্টোরেজ দেখুন।",
+    "singleTab": "সিঙ্ক করা যাচ্ছে না। একটি ট্যাব ব্যবহার করুন।",
     "toastNoSale": "আগে মোট লিখুন",
     "toastNeedMore": "টাকা কম হয়েছে",
     "errorBannerText": "একটি ত্রুটি হয়েছে। আপনার ডেটা নিরাপদ আছে।",
@@ -3710,6 +3755,9 @@ const messages = {
     "toastCompletedFmt": "Tercatat · {due}, Kembali {change}",
     "toastUndone": "Dibatalkan",
     "toastCleared": "Sesi dihapus",
+    "ledgerConflict": "Catatan berubah. Periksa dan coba lagi.",
+    "saveFailed": "Gagal menyimpan. Periksa penyimpanan peramban.",
+    "singleTab": "Sinkronisasi tidak tersedia. Gunakan satu tab saja.",
     "toastNoSale": "Masukkan total dulu",
     "toastNeedMore": "Pembayaran kurang",
     "errorBannerText": "Terjadi kesalahan. Data Anda aman.",
@@ -3849,6 +3897,9 @@ const messages = {
     "toastCompletedFmt": "Đã lưu · {due}, thối {change}",
     "toastUndone": "Đã hoàn tác",
     "toastCleared": "Đã xóa phiên",
+    "ledgerConflict": "Dữ liệu đã thay đổi. Kiểm tra và thử lại.",
+    "saveFailed": "Không lưu được. Kiểm tra bộ nhớ trình duyệt.",
+    "singleTab": "Không thể đồng bộ. Chỉ dùng một thẻ.",
     "toastNoSale": "Hãy nhập tổng tiền",
     "toastNeedMore": "Chưa đủ tiền",
     "errorBannerText": "Đã xảy ra lỗi. Dữ liệu vẫn an toàn.",
@@ -3988,6 +4039,9 @@ const messages = {
     "toastCompletedFmt": "บันทึกแล้ว · {due}, ทอน {change}",
     "toastUndone": "ย้อนกลับแล้ว",
     "toastCleared": "ล้างข้อมูลแล้ว",
+    "ledgerConflict": "ข้อมูลเปลี่ยนไป โปรดตรวจสอบแล้วลองอีกครั้ง",
+    "saveFailed": "บันทึกไม่ได้ โปรดตรวจสอบพื้นที่จัดเก็บของเบราว์เซอร์",
+    "singleTab": "ซิงค์ไม่ได้ โปรดใช้เพียงแท็บเดียว",
     "toastNoSale": "กรุณาใส่ยอดก่อน",
     "toastNeedMore": "เงินที่รับไม่พอ",
     "errorBannerText": "เกิดข้อผิดพลาด ข้อมูลของคุณปลอดภัย",
@@ -4590,11 +4644,63 @@ if (typeof module !== 'undefined') {
   let clearConfirmArmed = false;
   let ledgerTab = 'closing';
 
-  function saveState() {
+  let pendingWrites = 0;
+  let completing = false;
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const emptyLedger = () => ({ sales: [], floatCounts: {}, actualCounts: {} });
+
+  function refreshLedger() {
+    if (pendingWrites) return;
+    const latest = loadState().ledgers;
+    latest[state.currencyCode] ||= emptyLedger();
+    if (same(state.ledgers, latest)) return;
+    state.ledgers = latest;
+    renderTopBadges();
+    if (ledgerDialog.open) renderLedger();
+  }
+
+  window.addEventListener('storage', event => {
+    if (event.key === STATE_KEY || event.key === null) refreshLedger();
+  });
+
+  // Draft and preference updates must never write back an old sales list.
+  // Apply each sale, reversal or count only to the current currency in storage.
+  async function saveState(change = null, closeOrder = false) {
+    const { ledgers, ...fields } = state;
+    const draft = structuredClone(fields);
+    const code = draft.currencyCode;
+    if (closeOrder) {
+      draft.dueDigits = '';
+      draft.paidCounts = {};
+    }
+    pendingWrites++;
+    const write = async () => {
+      const latest = loadState();
+      if (change) {
+        const ledger = latest.ledgers[code] ||= emptyLedger();
+        if (change(ledger) === false) {
+          showToast(t('ledgerConflict'));
+          return false;
+        }
+      }
+      try {
+        localStorage.setItem(STATE_KEY, JSON.stringify({ ...draft, ledgers: latest.ledgers }));
+      } catch {
+        showToast(t('saveFailed'));
+        return false;
+      }
+      if (change) await new Promise(resolve => setTimeout(resolve, 25));
+      return true;
+    };
     try {
-      state.schemaVersion = SCHEMA_VERSION;
-      localStorage.setItem(STATE_KEY, JSON.stringify(state));
-    } catch {}
+      return navigator.locks ? await navigator.locks.request(STATE_KEY, write) : await write();
+    } catch {
+      showToast(t('saveFailed'));
+      return false;
+    } finally {
+      pendingWrites--;
+      refreshLedger();
+    }
   }
 
   function currentLang() {
@@ -4994,7 +5100,8 @@ if (typeof module !== 'undefined') {
     renderOrder();
   }
 
-  function completeSale() {
+  async function completeSale() {
+    if (completing) return;
     const cur = activeCurrency();
     const due = dueMinorOf();
     const paid = paidMinorOf(cur);
@@ -5003,22 +5110,30 @@ if (typeof module !== 'undefined') {
 
     const changeMinor = paid - due;
     const breakdown = calculateChange(changeMinor, cur, disabledSet());
-    const ledger = ensureLedger();
-    ledger.sales.push({
-      id: Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6),
+    const sale = {
+      id: crypto.getRandomValues(new Uint32Array(4)).join('-'),
       at: new Date().toISOString(),
       dueMinor: due,
       paidMinor: paid,
       changeMinor,
       paidCounts: { ...state.paidCounts },
       changeCounts: { ...breakdown.counts }
-    });
-    if (ledger.sales.length > 500) ledger.sales.shift();
-
-    state.dueDigits = '';
-    state.paidCounts = {};
-    undoStack = [];
-    saveState();
+    };
+    completing = true;
+    const code = state.currencyCode;
+    const digits = state.dueDigits;
+    const ok = await saveState(ledger => {
+      if (ledger.sales.some(row => row.id === sale.id)) return false;
+      ledger.sales.push(sale);
+      if (ledger.sales.length > 500) ledger.sales.shift();
+    }, true);
+    completing = false;
+    if (!ok) return;
+    if (state.currencyCode === code && state.dueDigits === digits && same(state.paidCounts, sale.paidCounts)) {
+      state.dueDigits = '';
+      state.paidCounts = {};
+      undoStack = [];
+    }
     renderOrder();
     showToast(t('toastCompletedFmt', {
       due: formatMoney(due, cur),
@@ -5091,7 +5206,7 @@ if (typeof module !== 'undefined') {
       floatInput.addEventListener('input', () => {
         const val = Math.max(0, Math.min(99999, Math.trunc(Number(floatInput.value) || 0)));
         ledger.floatCounts[String(row.denom.value)] = val;
-        saveState();
+        saveState(latest => { latest.floatCounts[String(row.denom.value)] = val; });
         renderLedgerTotalsOnly();
       });
       floatInput.addEventListener('blur', () => {
@@ -5125,7 +5240,11 @@ if (typeof module !== 'undefined') {
         const k = String(row.denom.value);
         if (actInput.value.trim() === '') delete ledger.actualCounts[k];
         else ledger.actualCounts[k] = Math.max(0, Math.min(99999, Math.trunc(Number(actInput.value) || 0)));
-        saveState();
+        const value = ledger.actualCounts[k];
+        saveState(latest => {
+          if (value === undefined) delete latest.actualCounts[k];
+          else latest.actualCounts[k] = value;
+        });
         renderLedgerTotalsOnly();
       });
       tdActual.append(actInput);
@@ -5492,34 +5611,48 @@ if (typeof module !== 'undefined') {
   el('fillExpectedBtn').onclick = () => {
     const cur = activeCurrency();
     const ledger = ensureLedger();
+    const before = structuredClone(ledger);
     const summary = computeLedgerSummary(ledger.sales, ledger.floatCounts, ledger.actualCounts, cur);
     for (const row of summary.rows) {
       if (!row.hasActual) {
         ledger.actualCounts[String(row.denom.value)] = Math.max(0, row.expected);
       }
     }
-    saveState();
+    const counts = { ...ledger.actualCounts };
+    saveState(latest => {
+      if (!same(latest, before)) return false;
+      latest.actualCounts = counts;
+    });
     renderLedger();
   };
   el('copyReportBtn').onclick = () => copyTextSafe(buildClosingReportText(), t('reportCopied'), t('shareFailed'));
-  el('undoLastSaleBtn').onclick = () => {
+  el('undoLastSaleBtn').onclick = async () => {
     const ledger = ensureLedger();
     if (!ledger.sales.length) return;
-    ledger.sales.pop();
-    saveState();
+    const last = ledger.sales.at(-1);
+    if (!await saveState(latest => {
+      if (!same(latest.sales.at(-1), last)) return false;
+      latest.sales.pop();
+    })) return;
     renderLedger();
     renderTopBadges();
     showToast(t('toastUndone'));
   };
-  el('clearSessionBtn').onclick = () => {
+  let clearTarget;
+  el('clearSessionBtn').onclick = async () => {
     if (!clearConfirmArmed) {
+      clearTarget = structuredClone(ensureLedger());
       clearConfirmArmed = true;
       el('clearSessionBtn').textContent = t('clearSessionConfirm');
       el('cancelClearSessionBtn').hidden = false;
       return;
     }
-    state.ledgers[state.currencyCode] = { sales: [], floatCounts: {}, actualCounts: {} };
-    saveState();
+    const target = clearTarget;
+    resetClearConfirm();
+    if (!await saveState(latest => {
+      if (!same(latest, target)) return false;
+      Object.assign(latest, emptyLedger());
+    })) return;
     renderLedger();
     renderTopBadges();
     showToast(t('toastCleared'));
@@ -5594,6 +5727,7 @@ if (typeof module !== 'undefined') {
   });
 
   translate();
+  if (!navigator.locks) showToast(t('singleTab'));
 })();
 </script>
 </body>
